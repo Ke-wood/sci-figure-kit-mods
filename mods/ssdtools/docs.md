@@ -50,10 +50,14 @@ PNEC = 0.0524 mg/L  (AF = 10)
 | 直接把 `ssd_hc()` 结果 `write.csv` | `unimplemented type 'list'` | 结果是 tibble，含 `dists` / `samples` 两个 list 列，先剔除 |
 | 物种太少 | HC5 的 CI 极宽甚至算不出 | ≥ 5 个物种仅能作探索；正式评估建议 ≥ 10 |
 | 单位不统一 | HC5 差 1000 倍 | 全部换算成 mg/L 再进模型 |
-| 评估因子乱取 | PNEC 不可比 | 按法规：急性 AF=1000、慢性 AF=10–100，写进报告 |
+| 评估因子乱取 | PNEC 不可比 | 根据适用方法与研究设计说明所选值及依据 |
 
 ## 与别的 mod 的分工
 
 - 单个物种的 LC50/EC50 与置信区间 → `drc` 或 `spss`（probit）；
 - 多物种分布 → 本 mod；
 - 混合物毒性（CA/IA）→ 用 `drc` 拟合各组后自己算 TU 和（见 docs 的说明）。
+
+## P1 输出约定
+
+--seed 默认 0，--unit 默认 mg/L，仅用于标识，不做换算。stats.json 保存输入 SHA-256、抽样次数、种子和估计来源。需要 digest。评估因子必须有限且为正。

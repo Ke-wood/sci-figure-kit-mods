@@ -25,6 +25,8 @@ import hashlib
 import json
 import os
 import sys
+from pathlib import Path
+import shlex
 
 
 def read_genes(path: str, column: str | None) -> list[str]:
@@ -76,11 +78,15 @@ def main() -> int:
     res = gp.enrich(gene_list=genes, gene_sets=gene_sets, background=background, outdir=None)
     table = res.results.copy()
 
+    if "Adjusted P-value" not in table:
+        raise ValueError("缺少校正 P 值，不生成 FDR 结论")
+    padj = table["Adjusted P-value"]
+    if not padj.between(0,1).all() or not 0 < args.cutoff <= 1:
+        raise ValueError("校正 P 值或阈值无效")
     os.makedirs(args.out, exist_ok=True)
     tsv = os.path.join(args.out, "enrichment.tsv")
     table.to_csv(tsv, sep="\t", index=False)
 
-    padj = table["Adjusted P-value"] if "Adjusted P-value" in table else table["P-value"]
     sig = table[padj < args.cutoff]
 
     digest = hashlib.sha256("\n".join(genes).encode()).hexdigest()
@@ -94,6 +100,9 @@ def main() -> int:
         "cutoff_padj": args.cutoff,
         "n_significant": int(sig.shape[0]),
         "input_sha256": digest,
+        "gene_sets_sha256": hashlib.sha256(Path(args.sets).read_bytes()).hexdigest(),
+        "background_sha256": (None if isinstance(background, int) else
+                              hashlib.sha256(Path(args.background).read_bytes()).hexdigest()),
     }
     with open(os.path.join(args.out, "stats.json"), "w", encoding="utf-8") as fh:
         json.dump(stats, fh, ensure_ascii=False, indent=2)
@@ -117,13 +126,18 @@ def main() -> int:
                 f"- **{row['Term']}**：{row['Overlap']}，"
                 f"P = {row['P-value']:.3g}，FDR = {row['Adjusted P-value']:.3g}"
             )
+    replay = ["python", "ora.py", "--genes", os.path.abspath(args.genes),
+              "--sets", os.path.abspath(args.sets), "--background",
+              str(background) if isinstance(background, int) else os.path.abspath(args.background),
+              "--cutoff", str(args.cutoff), "--out", os.path.abspath(args.out)]
+    if args.gene_col:
+        replay.extend(["--gene-col", args.gene_col])
     lines += [
         "",
         "## 复核",
         "",
         "```bash",
-        f"python ora.py --genes {os.path.abspath(args.genes)} --sets {os.path.abspath(args.sets)} "
-        f"--background {stats['background']} --out {os.path.abspath(args.out)}",
+        shlex.join(replay),
         "```",
         "",
         f"输入哈希：`{digest}`",

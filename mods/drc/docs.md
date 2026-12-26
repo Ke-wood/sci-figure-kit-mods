@@ -61,3 +61,7 @@ ED90 = 13.27  (5.48 – 21.06)
 ## 与 ssdtools 的分工
 
 单个物种、单个物质的 EC50 → 本 mod；多个物种的毒性值分布 → `ssdtools`（HC5/PNEC）。
+
+## P1 输出约定
+
+输出 ed50.csv 的 level 和 params.csv 的 term 保留模型标签。--unit 与 --ylabel 设置图中单位和响应名称。另导出 cairo PDF 与输入 SHA-256，需要 digest。

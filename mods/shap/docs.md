@@ -24,8 +24,18 @@ shap.plots.waterfall(expl[0])           # 第 0 个样本的归因瀑布
 shap.plots.scatter(expl[:, "feat"])     # 单特征依赖
 ```
 
-> **分类模型注意**：二分类时 `expl.values` 是 3 维 `(n, features, 2)`，要取正类切片
-> `expl = expl[:, :, 1]` 再画，否则 beeswarm 报维度错。
+## 模板任务与数据划分
+
+模板在数值特征上训练随机森林。用 --task regression 或 --task classification 明确任务。
+auto 沿用旧的少量整数类启发式，低基数连续量请显式指定回归。
+分类用 --class-label 指定原标签，多分类必须提供。二分类省略时使用排序后第二类。
+--holdout 0.2 --seed 7 表示先划出 20% 解释样本，只在剩余行训练。分类分层抽样。
+默认 --holdout 0 沿用训练集解释，不能当成交叉验证或样本外性能。
+同一对象的重复测量与时序数据不宜用随机行切分。
+
+stats.json 记录特征、任务、类别、零基行号、版本和解释加和误差。
+shap_predictions.csv 对照模型输出与重构值。分类对照选中类的概率。
+图同时导出 PNG、PDF、SVG。上游 API 的示例仅适用于维度匹配的解释对象。
 
 ## 本机实测输出（sklearn diabetes 演示，442 样本 × 10 特征）
 

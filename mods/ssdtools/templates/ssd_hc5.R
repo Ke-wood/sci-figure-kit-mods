@@ -30,9 +30,16 @@ dists <- strsplit(getarg("--dists", "lnorm,llogis,gamma,burrIII3"), ",")[[1]]
 if (is.null(data_path)) stop("缺少 --data")
 
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
-d <- read.csv(data_path)
+unit <- getarg("--unit", "mg/L")
+seed <- as.integer(getarg("--seed", "0"))
+if (!is.finite(af) || af <= 0 || is.na(seed) || !nzchar(unit)) stop("无效评估因子、单位或种子")
+set.seed(seed)
+raw_data <- readBin(data_path, "raw", n = file.size(data_path))
+d <- read.csv(text = rawToChar(raw_data))
 if (!"Conc" %in% names(d)) stop("输入必须有 Conc 列（大小写敏感）")
 
+if (!is.numeric(d$Conc) || any(!is.finite(d$Conc)) || any(d$Conc <= 0))
+  stop("Conc 应为有限正数")
 fit <- ssd_fit_dists(d, dists = dists)
 hc <- ssd_hc(fit, proportion = 0.05, ci = TRUE, nboot = 1000)
 
@@ -40,13 +47,16 @@ hc_df <- as.data.frame(hc)
 hc_df <- hc_df[, !vapply(hc_df, is.list, logical(1)), drop = FALSE]  # dists/samples 是 list 列
 write.csv(hc_df, file.path(out_dir, "hc5.csv"), row.names = FALSE)
 
-hc5 <- hc$est[hc$dist == "average"][1]
+idx <- which(hc$dist == "average")
+if (!length(idx) && nrow(hc) == 1) idx <- 1L
+if (length(idx) != 1 || !is.finite(hc$est[idx])) stop("未得到唯一有效的 HC5")
+hc5 <- hc$est[idx]
 pnec <- hc5 / af
 write.csv(data.frame(hc5 = hc5, af = af, pnec = pnec),
           file.path(out_dir, "pnec.csv"), row.names = FALSE)
 
 p <- autoplot(fit) +
-  labs(title = NULL, x = "浓度 (mg/L)", y = "受影响物种比例") +
+  labs(title = NULL, x = sprintf("Concentration (%s)",unit), y = "Fraction affected") +
   theme_classic(base_size = 8) +
   theme(legend.position = "right")
 ggsave(file.path(out_dir, "ssd.png"), p, width = 120, height = 80,
@@ -54,14 +64,17 @@ ggsave(file.path(out_dir, "ssd.png"), p, width = 120, height = 80,
 
 write_json(list(
   input = normalizePath(data_path),
-  n_species = nrow(d),
+  input_sha256 = digest::digest(raw_data, algo = "sha256", serialize = FALSE),
+  seed = seed, nboot = 1000, unit = unit, estimate_source = hc$dist[idx],
+  n_species = if ("species" %in% names(d)) length(unique(d$species)) else nrow(d),
+  n_rows = nrow(d),
   dists = dists,
   hc5 = hc5,
   pnec = pnec,
   assessment_factor = af,
-  ci = list(lcl = hc$lcl[hc$dist == "average"][1],
-            ucl = hc$ucl[hc$dist == "average"][1])
-), file.path(out_dir, "stats.json"), auto_unbox = TRUE, pretty = TRUE)
+  ci = list(lcl = hc$lcl[idx],
+            ucl = hc$ucl[idx])
+), file.path(out_dir, "stats.json"), auto_unbox = TRUE, pretty = TRUE, digits = 12)
 
-cat(sprintf("HC5 = %.4f mg/L  (95%% CI %.4f - %.4f)\nPNEC = %.4f mg/L (AF=%g)\n",
-            hc5, hc$lcl[hc$dist == "average"][1], hc$ucl[hc$dist == "average"][1], pnec, af))
+cat(sprintf("HC5 = %.4f %s (95%% CI %.4f - %.4f)\nPNEC = %.4f %s (AF=%g)\n",
+            hc5, unit, hc$lcl[idx], hc$ucl[idx], pnec, unit, af))

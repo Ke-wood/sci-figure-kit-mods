@@ -41,6 +41,10 @@ out_dir <- getarg("--out", "results")
 u_time  <- as.numeric(getarg("--u", "180"))
 B_boot  <- as.integer(getarg("--boot", "200"))
 
+seed <- as.integer(getarg("--seed", "0"))
+if (is.na(seed) || is.na(B_boot) || B_boot < 1 || !is.finite(u_time) || u_time <= 0)
+  stop("请核对 --seed、--boot 与 --u")
+set.seed(seed)
 if ("--demo" %in% args || is.null(getarg("--data"))) {
   data <- survival::lung
   # lung: status 1=删失 2=死亡，转成 0/1 习惯（0=删失,1=事件）
@@ -93,5 +97,9 @@ cal <- calibrate(f, u = u_time, method = "boot", B = B_boot)
 open_pdf(file.path(out_dir, "calibration.pdf"), width = 7, height = 7); plot(cal); dev.off()
 open_png(file.path(out_dir, "calibration.png"), width = 1050, height = 1050); plot(cal); dev.off()
 
+write.csv(as.data.frame(unclass(cal)), file.path(out_dir, "calibration.csv"), row.names = FALSE)
+write.csv(data.frame(seed = seed, bootstrap = B_boot, horizon = u_time,
+                     observations = f$stats[["Obs"]], rms_version = as.character(packageVersion("rms"))),
+          file.path(out_dir, "run.csv"), row.names = FALSE)
 cat("系数表:\n"); print(ct)
 cat("产物目录:", out_dir, "\n")

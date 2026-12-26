@@ -28,9 +28,14 @@ model <- getarg("--model", "LL.4")
 if (is.null(data_path)) stop("缺少 --data")
 
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
-d <- read.csv(data_path)
+raw_data <- readBin(data_path, "raw", n = file.size(data_path))
+d <- read.csv(text = rawToChar(raw_data))
 if (!all(c("conc", "resp") %in% names(d))) stop("输入必须有 conc 与 resp 两列")
 
+if (!is.numeric(d$conc) || !is.numeric(d$resp) || any(!is.finite(d$conc)) ||
+    any(!is.finite(d$resp)) || any(d$conc < 0)) stop("浓度需非负，输入值均须有限")
+unit <- getarg("--unit", "")
+x_label <- if (nzchar(unit)) sprintf("Concentration (%s)", unit) else "Concentration"
 fct <- switch(model,
   "LL.4" = LL.4(), "LL.3" = LL.3(), "BC.5" = BC.5(), "W1.4" = W1.4(),
   stop(sprintf("未知模型 %s（可用 LL.4 / LL.3 / BC.5 / W1.4）", model)))
@@ -39,19 +44,29 @@ m <- drm(resp ~ conc, data = d, fct = fct)
 ed <- ED(m, c(10, 50, 90), interval = "delta", type = "relative")
 
 ed_df <- as.data.frame(ed)
+ed_df$level <- rownames(ed_df)
+params <- as.data.frame(coef(summary(m)))
+params$term <- rownames(params)
 write.csv(ed_df, file.path(out_dir, "ed50.csv"), row.names = FALSE)
-write.csv(as.data.frame(coef(summary(m))), file.path(out_dir, "params.csv"), row.names = FALSE)
+write.csv(params, file.path(out_dir, "params.csv"), row.names = FALSE)
 
+draw <- function() plot(m, type = "all", xlab = x_label,
+                        ylab = getarg("--ylabel", "Response (%)"), broken = FALSE)
 png(file.path(out_dir, "dose_response.png"), width = 1200, height = 900, res = 300)
-plot(m, type = "all", xlab = "浓度", ylab = "响应 (%)", broken = FALSE)
+draw()
+dev.off()
+cairo_pdf(file.path(out_dir, "dose_response.pdf"), width = 4, height = 3)
+draw()
 dev.off()
 
 write_json(list(
   input = normalizePath(data_path),
+  input_sha256 = digest::digest(raw_data, algo = "sha256", serialize = FALSE),
+  unit = unit, interval = "delta", type = "relative",
   model = model,
   n_points = nrow(d),
   aic = AIC(m),
-  ed = ed_df
+  ed = ed_df, parameters = params
 ), file.path(out_dir, "stats.json"), auto_unbox = TRUE, pretty = TRUE, digits = 8)
 
 print(ed_df)

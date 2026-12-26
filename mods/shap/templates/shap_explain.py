@@ -9,8 +9,7 @@
     shap.plots.waterfall(expl[i])              # 第 i 个样本的归因瀑布
     shap.plots.scatter(expl[:, "feat"])        # 单特征依赖
 
-分类模型注意：二分类的 expl.values 是 3 维 (n, features, 2)，要取正类
-    expl = expl[:, :, 1]  # 再画，否则 beeswarm 会报维度错。
+分类按标签匹配输出维度。多分类必须指定 --class-label。
 
 用法：
     python shap_explain.py --data data.csv --target y --out shap_out
@@ -19,6 +18,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import re
 import os
 import sys
 
@@ -47,14 +49,16 @@ def load_data(args):
     return X, y, os.path.basename(args.data)
 
 
-def build_model(y):
+def build_model(y, requested="auto", seed=0):
     from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 
     # 目标是否近似整数且取值很少 → 当分类
     uniq = np.unique(np.asarray(y))
-    if len(uniq) <= 10 and np.allclose(uniq, np.round(uniq)):
-        return RandomForestClassifier(n_estimators=200, random_state=0), "classification"
-    return RandomForestRegressor(n_estimators=200, random_state=0), "regression"
+    if requested == "classification" or (requested == "auto" and (
+            not pd.api.types.is_numeric_dtype(y) or
+            (len(uniq) <= 10 and np.allclose(uniq, np.round(uniq))))):
+        return RandomForestClassifier(n_estimators=200, random_state=seed), "classification"
+    return RandomForestRegressor(n_estimators=200, random_state=seed), "regression"
 
 
 def main(argv=None) -> int:
@@ -63,20 +67,69 @@ def main(argv=None) -> int:
     ap.add_argument("--target", default="y", help="目标列名（默认 y）")
     ap.add_argument("--out", default="shap_out")
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--task", choices=["auto","classification","regression"], default="auto")
+    ap.add_argument("--class-label", help="分类标签原值，多分类必填")
+    ap.add_argument("--holdout", type=float, default=0., help="留出比例，默认 0 解释训练集")
+    ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args(argv)
+    if args.data and args.demo:
+        ap.error("不能同时使用 --data 与 --demo")
+    if not 0 <= args.holdout < 1:
+        ap.error("留出比例应在 [0,1) 内")
 
     import shap
 
     X, y, tag = load_data(args)
+    import sklearn
+    from sklearn.model_selection import train_test_split
+    if X.empty or y.isna().any() or not np.isfinite(X.to_numpy()).all():
+        ap.error("必须提供有限数值特征与完整目标列")
+    np.random.seed(args.seed)
+    model, task = build_model(y, args.task, args.seed)
+    classification = task == "classification"
+    if not classification and args.class_label is not None:
+        ap.error("回归任务没有类别")
+    if classification and (y.nunique() < 2 or (y.nunique() > 2 and args.class_label is None)):
+        ap.error("分类至少需要两类，多分类须指定 --class-label")
+    train = explain = np.arange(len(X))
+    if args.holdout:
+        train, explain = train_test_split(train, test_size=args.holdout, random_state=args.seed,
+                                         stratify=y if classification else None)
+    model.fit(X.iloc[train], y.iloc[train])
+    labels = [str(x) for x in model.classes_] if classification else []
+    selected = None
+    if classification:
+        if len(labels) != y.nunique():
+            ap.error("训练集未覆盖全部类别")
+        selected = args.class_label if args.class_label is not None else labels[1]
+        if selected not in labels:
+            ap.error(f"类别必须为 {labels} 之一")
+    digest = hashlib.sha256(pd.util.hash_pandas_object(
+        pd.concat([X,y],axis=1),index=True).values.tobytes()).hexdigest()
+    X = X.iloc[explain]
+    expl = shap.TreeExplainer(model)(X)
+    if classification:
+        if expl.values.ndim != 3 or expl.values.shape[2] != len(labels):
+            raise ValueError("模型输出类别维度不匹配")
+        idx = labels.index(selected)
+        expl = expl[:, :, idx]
+        prediction = model.predict_proba(X)[:,idx]
+    else:
+        prediction = model.predict(X)
+    reconstructed = np.asarray(expl.base_values).reshape(-1) + expl.values.sum(axis=1)
+    np.testing.assert_allclose(reconstructed, prediction, atol=1e-6, rtol=1e-5)
     os.makedirs(args.out, exist_ok=True)
-    model, task = build_model(y)
-    model.fit(X, y)
-
-    explainer = shap.TreeExplainer(model)
-    expl = explainer(X)
-    # 分类：取正类切片
-    if expl.values.ndim == 3:
-        expl = expl[:, :, 1]
+    meta = dict(task=task, requested_task=args.task, classes=labels, class_label=selected,
+                scope="holdout" if args.holdout else "training", seed=args.seed,
+                requested_holdout=args.holdout, model=type(model).__name__,
+                target=args.target if args.data else "diabetes target", features=list(X.columns),
+                train_rows=train.tolist(), explained_rows=explain.tolist(), data_sha256=digest,
+                shap=shap.__version__, sklearn=sklearn.__version__,
+                max_additivity_error=float(np.max(np.abs(prediction-reconstructed))))
+    with open(os.path.join(args.out,"stats.json"),"w",encoding="utf8") as f:
+        json.dump(meta,f,indent=2,ensure_ascii=False)
+    pd.DataFrame(dict(row=explain, prediction=prediction, reconstructed=reconstructed)).to_csv(
+        os.path.join(args.out,"shap_predictions.csv"),index=False)
 
     # 全局重要性表
     imp = pd.DataFrame({
@@ -87,7 +140,10 @@ def main(argv=None) -> int:
 
     def save(fn):
         plt.tight_layout()
-        plt.savefig(os.path.join(args.out, fn), dpi=200, bbox_inches="tight")
+        with matplotlib.rc_context({"pdf.fonttype":42,"svg.fonttype":"none"}):
+            for ext in ("png","pdf","svg"):
+                dest = os.path.join(args.out, os.path.splitext(fn)[0]+"."+ext)
+                plt.savefig(dest, dpi=300, bbox_inches="tight")
         plt.close("all")
 
     shap.plots.beeswarm(expl, max_display=15, show=False)
@@ -101,7 +157,8 @@ def main(argv=None) -> int:
 
     top_feat = imp.iloc[0]["feature"]
     shap.plots.scatter(expl[:, top_feat], show=False)
-    save(f"shap_dependence_{top_feat}.png")
+    safe_feature = re.sub(r'[^\w.-]', '_', str(top_feat))[:90]
+    save(f"shap_dependence_{safe_feature}.png")
 
     print(f"[{tag}] 任务={task} 样本={len(X)} 特征={X.shape[1]}")
     print("Top-5 特征（平均 |SHAP|）:")

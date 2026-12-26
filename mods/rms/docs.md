@@ -65,3 +65,7 @@ Rscript templates/nomogram.R --data cox.csv --time time --status status \
 - 系数表：`survival::coxph` + `broom`。
 - 校准：分箱后手算观测 vs 预测。
 - KM 曲线美化（风险表）：`survminer`（本机未装，可按需另装）。
+
+## P1 输出约定
+
+--seed 固定重抽样随机数种子，默认 0。run.csv 记录种子、样本量、时间点与版本，calibration.csv 保存绘图所用校准表。
