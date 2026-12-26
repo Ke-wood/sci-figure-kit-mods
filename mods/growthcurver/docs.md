@@ -9,7 +9,7 @@
 - **生长速率** `r`
 - **代时** `t_gen`
 - **AUC**（`auc_l` = 由拟合曲线算的，`auc_e` = 由实测点算的）
-- 拟合参数 `k`（承载量）、`n0`（初始量）、`sigma`（残差）与各自的标准误/显著性
+- 拟合参数 `k`（承载量）、`n0`（初始量）、`sigma`（残差）与收敛状态
 
 与 `drc` 互补：`drc` 处理剂量-抑制（EC50/ED50），`growthcurver` 处理生长表型（速率/代时）。
 
@@ -64,12 +64,21 @@ SummarizeGrowthByPlate(plate, t_trim = 0, bg_correct = "min",
 
 ## 模板
 
-`templates/growth_curve.R`：读 CSV（`time, od[, sample]`）→ 逐样本 `SummarizeGrowth` → 输出
+`templates/growth_curve.R`：读 CSV（`time, od[, sample]`）→ 逐样本拟合 → 输出
 `growth_params.csv` / `growth_curve.png` / `stats.json`。
 
 ```bash
 Rscript templates/growth_curve.R --data growth.csv --out results
 ```
+
+### 模型选择
+
+可用 --model logistic（默认）或 --model gompertz。前者用 growthcurver 并关闭背景扣除，
+后者用 minpack.lm::nlsLM 拟合 K exp(−exp(−r(t−t_mid)))。需安装 jsonlite、digest 和 minpack.lm。
+Gompertz 的 r 是速率参数，t_gen 为从时间零开始达到两倍初值所需时间，达不到时返回 NA。
+两种模型的速率与代时定义有区别。Gompertz 积分区间为最早到最晚观测时间。
+stats.json 记录输入 SHA-256、实际引擎和每个样本的拟合状态。任一样本失败时保留诊断并以非零退出。
+旧版忽略 --model，曾指定 Gompertz 的项目需要复算。
 
 ## 注意事项
 

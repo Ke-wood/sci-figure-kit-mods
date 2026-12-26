@@ -48,7 +48,7 @@
     "notes": [
       "输入：时间向量 + 响应向量（OD600/生物量），长表，多样本用 SummarizeGrowthByPlate。",
       "与 drc 互补：drc 管剂量-抑制（EC50），growthcurver 管生长速率与代时。",
-      "模型：默认 logistic；也支持 Gompertz（gcfit(model='gompertz')）。"
+      "模型：默认 logistic；也支持 Gompertz（minpack.lm::nlsLM）。"
     ],
     "paths_seen": 0
   }
