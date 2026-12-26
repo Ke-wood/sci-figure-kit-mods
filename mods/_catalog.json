@@ -95,7 +95,11 @@
       "env": "omicverse",
       "purpose": "analysis",
       "status": "authored",
-      "source": { "kind": "github", "url": "https://github.com/scverse/PyDESeq2", "ref": "v0.5.4" },
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/scverse/PyDESeq2",
+        "ref": "v0.5.4"
+      },
       "license": "MIT",
       "size_kb": 0,
       "note": "已在本机实测：合成数据 40/40 真阳性。PyPI 项目地址仍指向 owkin 旧仓，按名字装即可。"
@@ -108,7 +112,10 @@
       "env": "r",
       "purpose": "analysis",
       "status": "authored",
-      "source": { "kind": "bioconductor", "url": "https://bioconductor.org/packages/limma" },
+      "source": {
+        "kind": "bioconductor",
+        "url": "https://bioconductor.org/packages/limma"
+      },
       "license": "GPL (>= 2)",
       "size_kb": 0,
       "note": "Bioconductor 包，mod.py 会自动转 BiocManager。与 pydeseq2 分工：芯片/复杂设计用 limma。"
@@ -121,7 +128,10 @@
       "env": "r",
       "purpose": "analysis",
       "status": "authored",
-      "source": { "kind": "bioconductor", "url": "https://bioconductor.org/packages/clusterProfiler" },
+      "source": {
+        "kind": "bioconductor",
+        "url": "https://bioconductor.org/packages/clusterProfiler"
+      },
       "license": "MIT",
       "size_kb": 0,
       "note": "需要物种注释库（org.Hs.eg.db 等），同样用 mod 机制装；依赖较重，首次 5–10 分钟。"
@@ -134,7 +144,10 @@
       "env": "r",
       "purpose": "analysis",
       "status": "authored",
-      "source": { "kind": "cran", "url": "https://cran.r-project.org/package=WGCNA" },
+      "source": {
+        "kind": "cran",
+        "url": "https://cran.r-project.org/package=WGCNA"
+      },
       "license": "GPL (>= 2)",
       "size_kb": 0,
       "note": "样本 ≥15 才稳；先归一化再跑，别用原始 counts。"
@@ -147,7 +160,10 @@
       "env": null,
       "purpose": "analysis",
       "status": "authored",
-      "source": { "kind": "local", "url": "local://enrichment-gseapy" },
+      "source": {
+        "kind": "local",
+        "url": "local://enrichment-gseapy"
+      },
       "license": "BSD-3-Clause",
       "size_kb": 0,
       "note": "自写方法 mod：kind=local，不拉取、不装依赖，gseapy 已随 figkit 装好。"
@@ -160,7 +176,10 @@
       "env": null,
       "purpose": "both",
       "status": "authored",
-      "source": { "kind": "local", "url": "local://prism" },
+      "source": {
+        "kind": "local",
+        "url": "local://prism"
+      },
       "license": "commercial",
       "size_kb": 0,
       "note": "不含 Prism 本体；脚本经 prism.exe @job.pzc 调用，约 70 条命令见 mods/prism/reference/commands.md。"
@@ -173,10 +192,273 @@
       "env": null,
       "purpose": "analysis",
       "status": "authored",
-      "source": { "kind": "local", "url": "local://spss" },
+      "source": {
+        "kind": "local",
+        "url": "local://spss"
+      },
       "license": "commercial",
       "size_kb": 0,
       "note": "不含 SPSS 本体；生产作业 stats.exe -production silent job.spj，常用 60 条语法见 mods/spss/reference/commands.md，全量 328 条在安装目录 syntax_xml/。"
+    },
+    {
+      "id": "colorcet",
+      "name": "colorcet",
+      "summary": "感知均匀色图集合：适合热图/连续量的 Python 色图（含色盲安全与发散方案）",
+      "type": "pypkg",
+      "env": "figkit",
+      "purpose": "plot",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/holoviz/colorcet",
+        "owner": "holoviz",
+        "repo": "colorcet",
+        "default_branch": "main",
+        "ref": "3.2.1",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "CC-BY-4.0",
+      "status": "authored"
+    },
+    {
+      "id": "drc",
+      "name": "drc",
+      "summary": "剂量-反应曲线拟合：4PL/3PL、hormesis、ED50/EC50 与置信区间、多曲线比较",
+      "type": "rpkg",
+      "env": "r",
+      "purpose": "analysis",
+      "source": {
+        "kind": "cran",
+        "url": "https://cran.r-project.org/package=drc",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": "CRAN 当前版本",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "GPL (>= 2)",
+      "status": "authored"
+    },
+    {
+      "id": "grobid-bridge",
+      "name": "grobid 文献结构化桥",
+      "summary": "调用 GROBID 服务，从学术 PDF 提取标题/作者/参考文献/正文结构化元数据，补齐文献语料的书目与正文缺口",
+      "type": "pypkg",
+      "env": "figkit",
+      "purpose": "analysis",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/grobidOrg/grobid-client-python",
+        "owner": "grobidOrg",
+        "repo": "grobid-client-python",
+        "default_branch": "master",
+        "ref": "0.2.2",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "Apache-2.0",
+      "status": "authored"
+    },
+    {
+      "id": "growthcurver",
+      "name": "growthcurver",
+      "summary": "生长曲线拟合：logistic 及 Gompertz 变体，输出生长速率 r、代时 t_gen、AUC，适配胁迫/营养限制实验的生长表型分析",
+      "type": "rpkg",
+      "env": "r",
+      "purpose": "analysis",
+      "source": {
+        "kind": "cran",
+        "url": "https://cran.r-project.org/package=growthcurver",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": "CRAN 当前版本",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "GPL (>= 2)",
+      "status": "authored"
+    },
+    {
+      "id": "khroma",
+      "name": "khroma",
+      "summary": "科学配色方案 + 色盲模拟：35 套出版级色板，能直接检查色盲下的可分辨性",
+      "type": "rpkg",
+      "env": "r",
+      "purpose": "plot",
+      "source": {
+        "kind": "cran",
+        "url": "https://cran.r-project.org/package=khroma",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": "CRAN 当前版本",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "GPL (>= 3)",
+      "status": "authored"
+    },
+    {
+      "id": "maftools",
+      "name": "maftools",
+      "summary": "突变景观分析：读 MAF，出 oncoplot/co-oncoplot（突变瀑布）、lollipop（蛋白域突变）、rainfall、TiTv 与突变负荷，肿瘤/基因组方向专用",
+      "type": "rpkg",
+      "env": "r",
+      "purpose": "analysis",
+      "source": {
+        "kind": "bioc",
+        "url": "https://bioconductor.org/packages/maftools/",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": "Bioconductor 3.23",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "MIT + file LICENSE",
+      "status": "authored"
+    },
+    {
+      "id": "mixture-tox",
+      "name": "混合物毒性（CA / IA）",
+      "summary": "联合暴露预测：浓度加和（CA）、独立作用（IA）、TU 判定与偏差比 MDR",
+      "type": "snippets",
+      "env": null,
+      "purpose": "analysis",
+      "source": {
+        "kind": "local",
+        "url": "local://mixture-tox",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": null,
+        "sha": null,
+        "subdir": null
+      },
+      "license": "MIT",
+      "status": "authored"
+    },
+    {
+      "id": "network-tox",
+      "name": "网络毒理分析",
+      "summary": "毒物靶点 PPI 网络：STRING 取互作、networkx 算拓扑、排 hub 基因并导出 Cytoscape",
+      "type": "snippets",
+      "env": null,
+      "purpose": "analysis",
+      "source": {
+        "kind": "local",
+        "url": "local://network-tox",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": null,
+        "sha": null,
+        "subdir": null
+      },
+      "license": "MIT",
+      "status": "authored"
+    },
+    {
+      "id": "palettable",
+      "name": "palettable",
+      "summary": "ColorBrewer / CartoColors / 手动作家色板的 Python 实现，直接给十六进制与 matplotlib 色图",
+      "type": "pypkg",
+      "env": "figkit",
+      "purpose": "plot",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/ErwanDL/palettable",
+        "owner": "ErwanDL",
+        "repo": "palettable",
+        "default_branch": "master",
+        "ref": "3.3.3",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "MIT",
+      "status": "authored"
+    },
+    {
+      "id": "paletteer",
+      "name": "paletteer",
+      "summary": "R 的配色聚合器：一条命令调用 100+ 个配色包的数千个调色板（ggsci / RColorBrewer / viridis / 手动作家色板…）",
+      "type": "rpkg",
+      "env": "r",
+      "purpose": "plot",
+      "source": {
+        "kind": "cran",
+        "url": "https://cran.r-project.org/package=paletteer",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": "CRAN 当前版本",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "MIT",
+      "status": "authored"
+    },
+    {
+      "id": "rms",
+      "name": "rms",
+      "summary": "临床预测模型可视化：nomogram（列线图，含生存概率刻度）+ 校准曲线（calibration）+ 系数/HR 表，rms 包的标准产出",
+      "type": "rpkg",
+      "env": "r",
+      "purpose": "analysis",
+      "source": {
+        "kind": "cran",
+        "url": "https://cran.r-project.org/package=rms",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": "CRAN 当前版本",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "GPL (>= 2)",
+      "status": "authored"
+    },
+    {
+      "id": "shap",
+      "name": "SHAP",
+      "summary": "模型可解释性：用 SHAP 值解释任意黑盒模型（summary/beeswarm/bar/waterfall/dependence），给特征重要性与单样本归因",
+      "type": "pypkg",
+      "env": "figkit",
+      "purpose": "analysis",
+      "source": {
+        "kind": "github",
+        "url": "https://github.com/shap/shap",
+        "owner": "shap",
+        "repo": "shap",
+        "default_branch": "master",
+        "ref": "0.54.1",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "MIT",
+      "status": "authored"
+    },
+    {
+      "id": "ssdtools",
+      "name": "ssdtools",
+      "summary": "物种敏感度分布（SSD）：拟合多分布并加权，出 HC5 与 PNEC —— 生态毒理风险评估的标准工具",
+      "type": "rpkg",
+      "env": "r",
+      "purpose": "analysis",
+      "source": {
+        "kind": "cran",
+        "url": "https://cran.r-project.org/package=ssdtools",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": "CRAN 当前版本",
+        "sha": null,
+        "subdir": null
+      },
+      "license": "Apache-2.0",
+      "status": "authored"
     }
   ]
 }

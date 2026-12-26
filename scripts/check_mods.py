@@ -53,6 +53,8 @@ def main() -> int:
         except Exception as exc:
             problems.append(f"mods/{name}/mod.json 非法 JSON：{exc}")
             continue
+        if mod.get("id") != name:
+            problems.append(f"{name}: id 与目录名不符")
         ids.append(mod.get("id", name))
         for key in REQUIRED:
             if key not in mod:
@@ -71,6 +73,15 @@ def main() -> int:
             m = DRIVE_PATH.search(val)
             if m:
                 problems.append(f"{name}: {where} 含本机绝对路径 {val[:60]!r}")
+
+    with open(os.path.join(MODS, "_catalog.json"), encoding="utf-8") as fh:
+        entries = json.load(fh)["catalog"]
+    registered = {e["id"] for e in entries if e["status"] == "authored"}
+    if registered != set(ids):
+        problems.append(f"目录与清单不一致 {sorted(registered ^ set(ids))}")
+    if len({e["id"] for e in entries}) != len(entries) or any(
+            e["status"] not in ("authored", "candidate") for e in entries):
+        problems.append("重复 ID 或未知目录状态")
 
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [x for x in dirnames if x not in {"__pycache__", ".git"}]
