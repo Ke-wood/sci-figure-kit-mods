@@ -77,6 +77,11 @@ def main() -> int:
     gene_sets = gp.read_gmt(args.sets)
     res = gp.enrich(gene_list=genes, gene_sets=gene_sets, background=background, outdir=None)
     table = res.results.copy()
+    # Set order can vary with the Python process hash seed.
+    if "Genes" in table:
+        table["Genes"] = table["Genes"].map(
+            lambda items: ";".join(sorted(items.split(";"))) if isinstance(items, str) else items
+        )
 
     if "Adjusted P-value" not in table:
         raise ValueError("缺少校正 P 值，不生成 FDR 结论")

@@ -15,6 +15,9 @@ with tempfile.TemporaryDirectory() as tmp:
     sys.argv=['ora.py','--genes',str(data),'--sets',str(sets),'--background',str(bg),
               '--out',str(root/'out'),'--cutoff','0.1']
     assert mod['main']()==0
+    hits = pd.read_csv(root/"out/enrichment.tsv", sep="\t").set_index("Term")
+    assert hits.loc["x", "Genes"] == "A;B;C"
+    assert abs(hits.loc["x", "Adjusted P-value"] - 1/15) < 1e-10
     meta=json.loads((root/'out/stats.json').read_text("utf8"))
     assert meta['background_sha256']==hashlib.sha256(bg.read_bytes()).hexdigest()
     assert meta['gene_sets_sha256']==hashlib.sha256(sets.read_bytes()).hexdigest()
