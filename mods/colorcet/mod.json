@@ -49,5 +49,12 @@
       "会带 bokeh 依赖（colorcet 原本是 HoloViz 生态的），不影响 matplotlib 使用。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "palette",
+    "domains": [
+      "visual"
+    ],
+    "mode": "standard"
   }
 }

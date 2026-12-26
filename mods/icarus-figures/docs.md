@@ -24,8 +24,9 @@
 ```python
 import paperfig as pf
 pf.register_style()          # 注册 paperfig 样式，之后 plt.style.use("paperfig") 可用
-fig, ax = pf.raincloud(df, "value", "group")
-pf.save(fig, "out.png")
+groups = {str(k): x["value"].dropna().to_numpy() for k, x in df.groupby("group")}
+fig, ax = pf.raincloud(groups)
+pf.save(fig, "out", outdir=".", formats=("pdf", "png", "svg"))
 ```
 
 顶层公开名见下面的实测清单；具体签名用前先

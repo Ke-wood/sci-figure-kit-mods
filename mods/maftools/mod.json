@@ -58,5 +58,12 @@
       "纯 R + Bioc 二进制，Windows 无需编译器。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "mutation",
+    "domains": [
+      "omics"
+    ],
+    "mode": "standard"
   }
 }

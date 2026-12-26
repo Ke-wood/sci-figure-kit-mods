@@ -72,5 +72,12 @@
       "`@` 后面的脚本路径必须是反斜杠，正斜杠会让 Prism 打不开脚本并静默退出（rc=0）。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "external",
+    "domains": [
+      "software"
+    ],
+    "mode": "manual"
   }
 }

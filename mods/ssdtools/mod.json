@@ -50,5 +50,12 @@
       "输入是「物种-毒性值」两列表，毒性值单位要统一（mg/L）。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "dose",
+    "domains": [
+      "environment"
+    ],
+    "mode": "standard"
   }
 }

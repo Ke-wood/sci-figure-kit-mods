@@ -62,5 +62,13 @@
       "孤立节点要保留 —— 说明该靶点在你的集合里没有已知互作，是结论不是噪声。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "network",
+    "domains": [
+      "omics",
+      "environment"
+    ],
+    "mode": "manual"
   }
 }

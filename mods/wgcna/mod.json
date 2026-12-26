@@ -56,5 +56,12 @@
       "耗内存：基因数上万时先过滤低表达，或分块跑。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "network",
+    "domains": [
+      "omics"
+    ],
+    "mode": "standard"
   }
 }

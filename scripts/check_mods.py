@@ -77,6 +77,14 @@ def main() -> int:
     with open(os.path.join(MODS, "_catalog.json"), encoding="utf-8") as fh:
         entries = json.load(fh)["catalog"]
     registered = {e["id"] for e in entries if e["status"] == "authored"}
+    for e in entries:
+        if e["id"] not in ids:
+            continue
+        with open(os.path.join(MODS, e["id"], "mod.json"), encoding="utf-8") as fh:
+            manifest = json.load(fh)
+        for field in ("source", "license", "summary", "discovery"):
+            if e.get(field) != manifest.get(field):
+                problems.append(f"{e['id']}: {field} 与目录不符")
     if registered != set(ids):
         problems.append(f"目录与清单不一致 {sorted(registered ^ set(ids))}")
     if len({e["id"] for e in entries}) != len(entries) or any(

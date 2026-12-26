@@ -54,10 +54,17 @@
     "confidence": "high",
     "evidence": "PyPI shap 0.54.1（pip 实测安装成功）；pip --dry-run 显示 numpy 2.4.6/scipy 1.18.1/scikit-learn 1.9.1/pandas 2.3.3 全部已满足，只新增 shap+slicer，不动核心依赖；demo 在 figkit py3.14 实跑出图",
     "notes": [
-      "本机 figkit 已装 numpy 2.4.6、scikit-learn、matplotlib 3.10.8，安装零冲突。",
-      "分类模型：explainer(X) 对二分类返回 3 维 values，取正类切片 explanation[:, :, 1] 再画。",
+      "分类模型按类别标签选择解释切片，记录类别和样本划分。",
+      "二分类按标签顺序选择正类，多分类需明确指定类别。",
       "纯分析库，不出图也可：shap 值导出 CSV 交给下游。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "prediction",
+    "domains": [
+      "model"
+    ],
+    "mode": "standard"
   }
 }

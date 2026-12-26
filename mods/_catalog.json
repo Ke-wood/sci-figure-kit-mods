@@ -5,7 +5,7 @@
     {
       "id": "ggpubfigs",
       "name": "ggpubfigs",
-      "summary": "色盲友好配色 + ggplot2 期刊主题扩展",
+      "summary": "colorblind friendly color palettes and ggplot2 graphic system extensions for publication-quality scientific figures",
       "type": "rgh",
       "env": "r",
       "purpose": "plot",
@@ -13,16 +13,28 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/JLSteenwyk/ggpubfigs",
-        "ref": "v1.1.4"
+        "owner": "JLSteenwyk",
+        "repo": "ggpubfigs",
+        "default_branch": "master",
+        "ref": "v1.1.4",
+        "sha": null,
+        "subdir": null
       },
-      "license": "MIT",
+      "license": "MIT + file LICENSE",
       "size_kb": 11596,
-      "note": "不在 CRAN。仓库 11.6 MB 但包本体只有 27 KB，稀疏拉取只取后者。"
+      "note": "不在 CRAN。仓库 11.6 MB 但包本体只有 27 KB，稀疏拉取只取后者。",
+      "discovery": {
+        "group": "palette",
+        "domains": [
+          "visual"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "icarus-figures",
       "name": "Icarus-Figures",
-      "summary": "顶刊风格 Python 绘图库（包名 paperfig），约 50 个图型函数",
+      "summary": "paperfig 扩展图型，含雨云图和山脊图，使用 omicverse 隔离环境",
       "type": "pysrc",
       "env": "omicverse",
       "purpose": "plot",
@@ -30,16 +42,28 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/TAO-QKV/Icarus-Figures",
-        "ref": "按 commit SHA 钉版（仓库无 tag）"
+        "owner": "TAO-QKV",
+        "repo": "Icarus-Figures",
+        "default_branch": "main",
+        "ref": "0bcaa40c07ef0dc6ea1506ab147ce0a4f5a542fd",
+        "sha": "0bcaa40c07ef0dc6ea1506ab147ce0a4f5a542fd",
+        "subdir": null
       },
       "license": "MIT",
       "size_kb": 14369,
-      "note": "PyPI 上的 paperfig 是别的项目（sekika/paperfig），只能走源码安装。"
+      "note": "PyPI 上的 paperfig 是别的项目（sekika/paperfig），只能走源码安装。",
+      "discovery": {
+        "group": "figure",
+        "domains": [
+          "visual"
+        ],
+        "mode": "alternative"
+      }
     },
     {
       "id": "sci-figure",
       "name": "sci-figure",
-      "summary": "SCI / Elsevier 风格的 8 个图型脚本模板 + 期刊 rcParams 配方 + 出图 QA 清单",
+      "summary": "AI skill for scientific figure generation, tuned for SCI and Elsevier-style manuscript figures with Python and R examples.",
       "type": "snippets",
       "env": null,
       "purpose": "plot",
@@ -47,11 +71,23 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/xiao-yuling/sci-figure",
-        "ref": "按 commit SHA 钉版（仓库无 tag）"
+        "owner": "xiao-yuling",
+        "repo": "sci-figure",
+        "default_branch": "main",
+        "ref": "a44fbcae2de59cfdefb016a0eab86e66e0ba8555",
+        "sha": "a44fbcae2de59cfdefb016a0eab86e66e0ba8555",
+        "subdir": null
       },
       "license": "MIT",
       "size_kb": 576,
-      "note": "原仓库是一个 Claude skill；这里只取它的 examples/ 与 references/ 当模板。"
+      "note": "原仓库是一个 Claude skill；这里只取它的 examples/ 与 references/ 当模板。",
+      "discovery": {
+        "group": "figure",
+        "domains": [
+          "visual"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "sci-box",
@@ -90,7 +126,7 @@
     {
       "id": "pydeseq2",
       "name": "PyDESeq2",
-      "summary": "bulk RNA-seq 差异表达（DESeq2 的 Python 实现）",
+      "summary": "Python 版 DESeq2：bulk RNA-seq 差异表达（负二项 GLM、Wald 检验、LFC 收缩）",
       "type": "pypkg",
       "env": "omicverse",
       "purpose": "analysis",
@@ -98,107 +134,197 @@
       "source": {
         "kind": "github",
         "url": "https://github.com/scverse/PyDESeq2",
-        "ref": "v0.5.4"
+        "owner": "scverse",
+        "repo": "PyDESeq2",
+        "default_branch": "main",
+        "ref": "v0.5.4",
+        "sha": "2ca3b74c9b2b994b44c071f17ec76ad1cf1595e9",
+        "subdir": null
       },
       "license": "MIT",
       "size_kb": 0,
-      "note": "已在本机实测：合成数据 40/40 真阳性。PyPI 项目地址仍指向 owkin 旧仓，按名字装即可。"
+      "note": "已在本机实测：合成数据 40/40 真阳性。PyPI 项目地址仍指向 owkin 旧仓，按名字装即可。",
+      "discovery": {
+        "group": "expression",
+        "domains": [
+          "omics"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "limma",
       "name": "limma",
-      "summary": "线性模型差异表达（芯片 / limma-voom）",
+      "summary": "线性模型差异表达：微阵列与 RNA-seq（limma-voom + eBayes 方差收缩）",
       "type": "rpkg",
       "env": "r",
       "purpose": "analysis",
       "status": "authored",
       "source": {
         "kind": "bioconductor",
-        "url": "https://bioconductor.org/packages/limma"
+        "url": "https://bioconductor.org/packages/limma",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": "Bioconductor 当前 release（按 R 版本自动解析）",
+        "sha": null,
+        "subdir": null
       },
       "license": "GPL (>= 2)",
       "size_kb": 0,
-      "note": "Bioconductor 包，mod.py 会自动转 BiocManager。与 pydeseq2 分工：芯片/复杂设计用 limma。"
+      "note": "Bioconductor 包，mod.py 会自动转 BiocManager。与 pydeseq2 分工：芯片/复杂设计用 limma。",
+      "discovery": {
+        "group": "expression",
+        "domains": [
+          "omics"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "clusterprofiler",
       "name": "clusterProfiler",
-      "summary": "GO / KEGG 富集与 GSEA（R 标准件）",
+      "summary": "GO / KEGG 富集与 GSEA 的 R 标准实现，含富集结果可视化",
       "type": "rpkg",
       "env": "r",
       "purpose": "analysis",
       "status": "authored",
       "source": {
         "kind": "bioconductor",
-        "url": "https://bioconductor.org/packages/clusterProfiler"
+        "url": "https://bioconductor.org/packages/clusterProfiler",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": "Bioconductor 当前 release（按 R 版本自动解析）",
+        "sha": null,
+        "subdir": null
       },
-      "license": "MIT",
+      "license": "Artistic-2.0",
       "size_kb": 0,
-      "note": "需要物种注释库（org.Hs.eg.db 等），同样用 mod 机制装；依赖较重，首次 5–10 分钟。"
+      "note": "需要物种注释库（org.Hs.eg.db 等），同样用 mod 机制装；依赖较重，首次 5–10 分钟。",
+      "discovery": {
+        "group": "enrichment",
+        "domains": [
+          "omics"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "wgcna",
       "name": "WGCNA",
-      "summary": "加权基因共表达网络与模块-性状关联",
+      "summary": "加权基因共表达网络：模块划分、模块-性状关联、枢纽基因",
       "type": "rpkg",
       "env": "r",
       "purpose": "analysis",
       "status": "authored",
       "source": {
         "kind": "cran",
-        "url": "https://cran.r-project.org/package=WGCNA"
+        "url": "https://cran.r-project.org/package=WGCNA",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": "CRAN 当前版本",
+        "sha": null,
+        "subdir": null
       },
       "license": "GPL (>= 2)",
       "size_kb": 0,
-      "note": "样本 ≥15 才稳；先归一化再跑，别用原始 counts。"
+      "note": "样本 ≥15 才稳；先归一化再跑，别用原始 counts。",
+      "discovery": {
+        "group": "network",
+        "domains": [
+          "omics"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "enrichment-gseapy",
       "name": "gseapy 富集分析",
-      "summary": "ORA / GSEA 富集，离线基因集，产出结果表",
+      "summary": "ORA / GSEA 富集：本地基因集离线计算，产出富集表、统计量与人读摘要",
       "type": "snippets",
       "env": null,
       "purpose": "analysis",
       "status": "authored",
       "source": {
         "kind": "local",
-        "url": "local://enrichment-gseapy"
+        "url": "local://enrichment-gseapy",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": null,
+        "sha": null,
+        "subdir": null
       },
       "license": "BSD-3-Clause",
       "size_kb": 0,
-      "note": "自写方法 mod：kind=local，不拉取、不装依赖，gseapy 已随 figkit 装好。"
+      "note": "自写方法 mod：kind=local，不拉取、不装依赖，gseapy 已随 figkit 装好。",
+      "discovery": {
+        "group": "enrichment",
+        "domains": [
+          "omics"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "prism",
       "name": "GraphPad Prism",
-      "summary": "调用本机 Prism：原生统计（ANOVA + Tukey/Dunnett/Dunn）+ 期刊矢量图",
+      "summary": "用 Prism 模板做统计分析（只出数不出图）：ANOVA + Tukey/Dunnett/Dunn、显著性字母、剂量反应，结果读 results.json",
       "type": "snippets",
       "env": null,
       "purpose": "both",
       "status": "authored",
       "source": {
         "kind": "local",
-        "url": "local://prism"
+        "url": "local://prism",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": null,
+        "sha": null,
+        "subdir": null
       },
       "license": "commercial",
       "size_kb": 0,
-      "note": "不含 Prism 本体；脚本经 prism.exe @job.pzc 调用，约 70 条命令见 mods/prism/reference/commands.md。"
+      "note": "不含 Prism 本体；脚本经 prism.exe @job.pzc 调用，约 70 条命令见 mods/prism/reference/commands.md。",
+      "discovery": {
+        "group": "external",
+        "domains": [
+          "software"
+        ],
+        "mode": "manual"
+      }
     },
     {
       "id": "spss",
       "name": "IBM SPSS Statistics",
-      "summary": "无人值守跑 SPSS：LC50/probit、MIXED、KW、双因素简单效应",
+      "summary": "无人值守跑 SPSS（stats.exe -production silent）：LC50 概率单位、混合模型、KW、稳健方差，结果从 OXML 读",
       "type": "snippets",
       "env": null,
       "purpose": "analysis",
       "status": "authored",
       "source": {
         "kind": "local",
-        "url": "local://spss"
+        "url": "local://spss",
+        "owner": null,
+        "repo": null,
+        "default_branch": null,
+        "ref": null,
+        "sha": null,
+        "subdir": null
       },
       "license": "commercial",
       "size_kb": 0,
-      "note": "不含 SPSS 本体；生产作业 stats.exe -production silent job.spj，常用 60 条语法见 mods/spss/reference/commands.md，全量 328 条在安装目录 syntax_xml/。"
+      "note": "不含 SPSS 本体；生产作业 stats.exe -production silent job.spj，常用 60 条语法见 mods/spss/reference/commands.md，全量 328 条在安装目录 syntax_xml/。",
+      "discovery": {
+        "group": "external",
+        "domains": [
+          "software"
+        ],
+        "mode": "manual"
+      }
     },
     {
       "id": "colorcet",
@@ -218,7 +344,14 @@
         "subdir": null
       },
       "license": "CC-BY-4.0",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "palette",
+        "domains": [
+          "visual"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "drc",
@@ -237,8 +370,15 @@
         "sha": null,
         "subdir": null
       },
-      "license": "GPL (>= 2)",
-      "status": "authored"
+      "license": "GPL-2",
+      "status": "authored",
+      "discovery": {
+        "group": "dose",
+        "domains": [
+          "environment"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "grobid-bridge",
@@ -258,7 +398,14 @@
         "subdir": null
       },
       "license": "Apache-2.0",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "document",
+        "domains": [
+          "literature"
+        ],
+        "mode": "experimental"
+      }
     },
     {
       "id": "growthcurver",
@@ -278,7 +425,14 @@
         "subdir": null
       },
       "license": "GPL (>= 2)",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "growth",
+        "domains": [
+          "environment"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "khroma",
@@ -298,7 +452,14 @@
         "subdir": null
       },
       "license": "GPL (>= 3)",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "palette",
+        "domains": [
+          "visual"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "maftools",
@@ -318,7 +479,14 @@
         "subdir": null
       },
       "license": "MIT + file LICENSE",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "mutation",
+        "domains": [
+          "omics"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "mixture-tox",
@@ -338,7 +506,14 @@
         "subdir": null
       },
       "license": "MIT",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "dose",
+        "domains": [
+          "environment"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "network-tox",
@@ -358,7 +533,15 @@
         "subdir": null
       },
       "license": "MIT",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "network",
+        "domains": [
+          "omics",
+          "environment"
+        ],
+        "mode": "manual"
+      }
     },
     {
       "id": "palettable",
@@ -369,8 +552,8 @@
       "purpose": "plot",
       "source": {
         "kind": "github",
-        "url": "https://github.com/ErwanDL/palettable",
-        "owner": "ErwanDL",
+        "url": "https://github.com/jiffyclub/palettable",
+        "owner": "jiffyclub",
         "repo": "palettable",
         "default_branch": "master",
         "ref": "3.3.3",
@@ -378,7 +561,14 @@
         "subdir": null
       },
       "license": "MIT",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "palette",
+        "domains": [
+          "visual"
+        ],
+        "mode": "alternative"
+      }
     },
     {
       "id": "paletteer",
@@ -397,8 +587,15 @@
         "sha": null,
         "subdir": null
       },
-      "license": "MIT",
-      "status": "authored"
+      "license": "GPL-3",
+      "status": "authored",
+      "discovery": {
+        "group": "palette",
+        "domains": [
+          "visual"
+        ],
+        "mode": "alternative"
+      }
     },
     {
       "id": "rms",
@@ -418,7 +615,14 @@
         "subdir": null
       },
       "license": "GPL (>= 2)",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "prediction",
+        "domains": [
+          "model"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "shap",
@@ -438,7 +642,14 @@
         "subdir": null
       },
       "license": "MIT",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "prediction",
+        "domains": [
+          "model"
+        ],
+        "mode": "standard"
+      }
     },
     {
       "id": "ssdtools",
@@ -458,7 +669,14 @@
         "subdir": null
       },
       "license": "Apache-2.0",
-      "status": "authored"
+      "status": "authored",
+      "discovery": {
+        "group": "dose",
+        "domains": [
+          "environment"
+        ],
+        "mode": "standard"
+      }
     }
   ]
 }

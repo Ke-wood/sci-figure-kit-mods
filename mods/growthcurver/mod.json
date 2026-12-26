@@ -51,5 +51,12 @@
       "模型：默认 logistic；也支持 Gompertz（minpack.lm::nlsLM）。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "growth",
+    "domains": [
+      "environment"
+    ],
+    "mode": "standard"
   }
 }

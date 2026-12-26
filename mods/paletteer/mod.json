@@ -36,7 +36,7 @@
       "fallback": "手动从文档抄"
     }
   ],
-  "license": "MIT",
+  "license": "GPL-3",
   "docs": "docs.md",
   "templates": [],
   "requires_review": false,
@@ -48,5 +48,12 @@
       "`palettes_d_names` 可列出全部离散色板，先查再取，别凭记忆写名字。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "palette",
+    "domains": [
+      "visual"
+    ],
+    "mode": "alternative"
   }
 }

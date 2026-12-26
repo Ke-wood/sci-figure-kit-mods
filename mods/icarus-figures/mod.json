@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "icarus-figures",
   "name": "Icarus-Figures",
-  "summary": "Publication-grade figures for scientific papers — reproducible matplotlib & TikZ, with a quality bar, composition paradigms, and journal-gra",
+  "summary": "paperfig 扩展图型，含雨云图和山脊图，使用 omicverse 隔离环境",
   "type": "pysrc",
   "env": "omicverse",
   "source": {
@@ -44,5 +44,12 @@
     "paths_seen": 68
   },
   "notes": "**不能**用 pypkg 按名字装：PyPI 上的 paperfig 是 sekika/paperfig，另一个项目。本仓库的包名也叫 paperfig 但只存在于 GitHub，故走 pysrc。仓库无 tag，按 commit SHA 钉版。装在 omicverse 环境（不碰 figkit 的 matplotlib==3.10.8 钉版）。",
-  "purpose": "plot"
+  "purpose": "plot",
+  "discovery": {
+    "group": "figure",
+    "domains": [
+      "visual"
+    ],
+    "mode": "alternative"
+  }
 }

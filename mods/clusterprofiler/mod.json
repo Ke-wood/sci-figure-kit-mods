@@ -43,7 +43,7 @@
       "fallback": "gseapy.dotplot + cnsplots"
     }
   ],
-  "license": "MIT",
+  "license": "Artistic-2.0",
   "docs": "docs.md",
   "templates": [],
   "requires_review": false,
@@ -56,5 +56,12 @@
       "依赖较重（AnnotationDbi / DOSE / enrichplot / GOSemSim），首次安装 5–10 分钟。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "enrichment",
+    "domains": [
+      "omics"
+    ],
+    "mode": "standard"
   }
 }

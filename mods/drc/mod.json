@@ -43,7 +43,7 @@
       "fallback": "各自算 CI 看是否重叠（不严谨）"
     }
   ],
-  "license": "GPL (>= 2)",
+  "license": "GPL-2",
   "docs": "docs.md",
   "templates": [
     "templates/dose_response.R"
@@ -57,5 +57,12 @@
       "模型选择看 AIC，不看 R²。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "dose",
+    "domains": [
+      "environment"
+    ],
+    "mode": "standard"
   }
 }

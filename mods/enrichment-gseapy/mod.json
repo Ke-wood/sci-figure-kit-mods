@@ -54,5 +54,12 @@
       "gseapy 装在 figkit 环境（解释器由 envs.json 的 figkit_python 决定）"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "enrichment",
+    "domains": [
+      "omics"
+    ],
+    "mode": "standard"
   }
 }

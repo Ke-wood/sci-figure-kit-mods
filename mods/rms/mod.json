@@ -59,5 +59,12 @@
       "依赖纯 R + CRAN 二进制，Windows 无需编译器。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "prediction",
+    "domains": [
+      "model"
+    ],
+    "mode": "standard"
   }
 }

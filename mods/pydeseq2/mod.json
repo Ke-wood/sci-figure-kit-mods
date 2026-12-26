@@ -49,5 +49,12 @@
       "依赖实测：pip --dry-run 显示 anndata/formulaic/numpy/pandas/sklearn/scipy 全部已满足，安装不会顶动现有包。"
     ],
     "paths_seen": 106
+  },
+  "discovery": {
+    "group": "expression",
+    "domains": [
+      "omics"
+    ],
+    "mode": "standard"
   }
 }

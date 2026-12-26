@@ -54,5 +54,12 @@
       "旧版 IA 结果需复算。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "dose",
+    "domains": [
+      "environment"
+    ],
+    "mode": "standard"
   }
 }

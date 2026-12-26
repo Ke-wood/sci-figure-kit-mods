@@ -18,7 +18,8 @@
   },
   "install": {
     "spec": "grobid-client-python>=0.2.2",
-    "import_name": "grobid_client"
+    "import_name": "grobid_client",
+    "dist": "grobid-client-python"
   },
   "routes": [
     {
@@ -51,5 +52,12 @@
       "服务不可用时 graceful 降级到 pdftotext 方案。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "document",
+    "domains": [
+      "literature"
+    ],
+    "mode": "experimental"
   }
 }

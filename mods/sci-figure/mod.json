@@ -46,5 +46,12 @@
     "paths_seen": 33
   },
   "notes": "人工确认：这是一个 Claude skill，不是包。取它 examples/ 与 references/ 里的模板用（type=snippets，不装任何东西）。requires_review 已由人工解除。",
-  "purpose": "plot"
+  "purpose": "plot",
+  "discovery": {
+    "group": "figure",
+    "domains": [
+      "visual"
+    ],
+    "mode": "standard"
+  }
 }

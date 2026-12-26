@@ -55,5 +55,12 @@
       "与 pydeseq2 的分工：计数矩阵且样本少时优先 pydeseq2；芯片/已归一化数据或需要自定义对比时用 limma。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "expression",
+    "domains": [
+      "omics"
+    ],
+    "mode": "standard"
   }
 }

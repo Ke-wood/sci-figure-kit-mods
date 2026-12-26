@@ -48,5 +48,12 @@
       "色盲模拟依赖 colorspace，能直接输出模拟后的图检查。"
     ],
     "paths_seen": 0
+  },
+  "discovery": {
+    "group": "palette",
+    "domains": [
+      "visual"
+    ],
+    "mode": "standard"
   }
 }
