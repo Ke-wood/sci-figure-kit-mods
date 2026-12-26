@@ -50,6 +50,25 @@ params$term <- rownames(params)
 write.csv(ed_df, file.path(out_dir, "ed50.csv"), row.names = FALSE)
 write.csv(params, file.path(out_dir, "params.csv"), row.names = FALSE)
 
+if ("--studio" %in% args) {
+  if (model != "LL.4" || length(unique(d$conc)) < 5L ||
+      any(d$conc <= 0) || !all(is.finite(coef(m))) ||
+      !isTRUE(m$fit$convergence)) stop("Studio needs a converged LL.4 fit at five or more positive doses")
+  grid <- exp(seq(log(min(d$conc)), log(max(d$conc)), length.out = 150))
+  band <- predict(m, newdata = data.frame(conc = grid), interval = "confidence", level = .95)
+  if (!all(is.finite(band)) || ncol(band) != 3L ||
+      any(band[,2] > band[,1] | band[,1] > band[,3]) ||
+      !all(is.finite(as.matrix(ed_df[,c("Estimate","Lower","Upper")]))))
+    stop("Invalid confidence limits")
+  write.csv(data.frame(x=grid, mean=band[,1], lower=band[,2], upper=band[,3]),
+            file.path(out_dir,"curve.csv"), row.names=FALSE)
+  write_json(list(model=model, drc=as.character(packageVersion("drc")),
+                  R=R.version.string, n=nrow(d), aic=AIC(m),
+                  input_sha256=digest::digest(raw_data,algo="sha256",serialize=FALSE)),
+             file.path(out_dir,"fit.json"), auto_unbox=TRUE, digits=15)
+  quit(save="no", status=0)
+}
+
 ed50 <- ed_df[2, ]
 ci_label <- if (all(is.finite(c(ed50$Lower, ed50$Upper)))) {
   sprintf("ED50 %.3g  (95%% CI %.3g to %.3g) %s", ed50$Estimate, ed50$Lower, ed50$Upper, unit)

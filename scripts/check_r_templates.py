@@ -33,6 +33,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert pd.read_csv(d/"curve/params.csv").term.is_unique
     assert (d/"curve/dose_response.pdf").read_bytes().startswith(b"%PDF")
     assert json.loads((d/"curve/stats.json").read_text())["input_sha256"] == hashlib.sha256((d/"curve.csv").read_bytes()).hexdigest()
+    call("drc","dose_response",d/"studio","--data",d/"curve.csv","--studio")
+    curve = pd.read_csv(d/"studio/curve.csv")
+    assert len(curve)==150 and (curve.lower <= curve["mean"]).all() and (curve["mean"] <= curve.upper).all()
+    assert np.max(np.abs(curve["mean"] - 100/(1+curve.x/3))) < .1
+    pd.testing.assert_frame_equal(ed,pd.read_csv(d/"studio/ed50.csv"))
     print("drc OK", ed.Estimate.iloc[1],flush=True)
     pd.DataFrame(dict(species=[f"item{i}" for i in range(18)],
                       Conc=np.exp(np.random.default_rng(1).normal(size=18)))).to_csv(d/"rank.csv",index=False)
