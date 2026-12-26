@@ -22,14 +22,14 @@
       "intent": "两种以上污染物的联合毒性预测（CA / IA）",
       "backend": "mixture-tox（4PL 拟合 + CA/IA 模型）",
       "purpose": "analysis",
-      "why": "CA 假设作用位点相同、IA 假设作用模式独立；两个模型给出预测区间，实测落在区间内即无交互",
+      "why": "两种模型按组分浓度计算，分别报告预测和偏差",
       "fallback": "drc 拟合单组分后手算 TU"
     },
     {
       "intent": "判断协同 / 拮抗作用（TU 或 MDR）",
       "backend": "TU = Σ(fi·C/EC50i)，MDR = 实测/预测",
       "purpose": "analysis",
-      "why": "TU≈1 浓度加和、<1 协同、>1 拮抗；MDR 给出相对偏差倍数",
+      "why": "TU 与 MDR 描述偏差，交互推断需另评估不确定性",
       "fallback": "无"
     },
     {
@@ -48,10 +48,10 @@
   "requires_review": false,
   "detection": {
     "confidence": "manual",
-    "evidence": "解析解验证：A(EC50=1)+B(EC50=4) 等比例混合，CA 预测 1.6000、IA 预测 5.7016，程序输出 1.600016 / 5.701587",
+    "evidence": "解析曲线，等比例 K=1 与 4，CA=1.6，IA=sqrt(41)-5",
     "notes": [
-      "输入是单组分剂量-反应（0–1 效应）+ 混合物比例。",
-      "CA 与 IA 不是二选一：两个都算，实测落在两者之间说明没有额外交互。"
+      "输入随浓度下降的剩余响应，以拟合对照归一化。",
+      "旧版 IA 结果需复算。"
     ],
     "paths_seen": 0
   }
