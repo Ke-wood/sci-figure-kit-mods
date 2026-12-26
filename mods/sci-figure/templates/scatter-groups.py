@@ -40,18 +40,37 @@ OKABE_ITO = ["#E69F00", "#56B4E9", "#009E73", "#F0E442",
 raw = Path("data.csv").read_bytes()
 df = pd.read_csv(io.BytesIO(raw), encoding="utf-8-sig")
 Path("input.sha256").write_text(hashlib.sha256(raw).hexdigest(), encoding="ascii")
+if df.empty or df["group"].isna().any() or not np.isfinite(df[['x', 'y']].to_numpy(float)).all():
+    raise ValueError("请检查组名和数值，缺失或非有限观测不能直接计入 n")
 GROUPS = list(dict.fromkeys(df["group"]))
 
 fig, ax = plt.subplots(figsize=(W_MM / 25.4, H_MM / 25.4), dpi=DPI)
 
 for i, g in enumerate(GROUPS):
     sub = df[df["group"] == g]
-    ax.scatter(sub["x"], sub["y"], s=10, alpha=.85, linewidths=0,
-               color=OKABE_ITO[i % len(OKABE_ITO)], label=g, zorder=3)
-    if len(sub) >= 3:                       # 两个点拟合不出斜率，直接跳过
-        k, b = np.polyfit(sub["x"], sub["y"], 1)
-        xr = np.linspace(sub["x"].min(), sub["x"].max(), 50)
-        ax.plot(xr, k * xr + b, linewidth=.9, color=OKABE_ITO[i % len(OKABE_ITO)])
+    x, y = sub["x"].to_numpy(float), sub["y"].to_numpy(float)
+    n = len(x)
+    color = OKABE_ITO[i % len(OKABE_ITO)]
+    note = "仅原始点"
+    if n >= 3 and np.ptp(x) > 0:
+        # 独立、同方差、正态残差假设。逐点均值区间，不是个体预测区间。
+        from scipy.stats import t
+        dx = x - x.mean()
+        sxx = dx @ dx
+        slope = dx @ (y - y.mean()) / sxx
+        residual = y - y.mean() - slope * dx
+        xr = np.linspace(x.min(), x.max(), 100)
+        fit = y.mean() + slope * (xr - x.mean())
+        ax.plot(xr, fit, linewidth=.9, color=color)
+        if np.linalg.norm(residual) <= 10 * np.finfo(float).eps * np.linalg.norm(y):
+            note = "残差近零"
+        else:
+            sigma = np.linalg.norm(residual) / np.sqrt(n - 2)
+            half = t.ppf(.975, n - 2) * sigma * np.sqrt(1/n + (xr - x.mean())**2 / sxx)
+            ax.fill_between(xr, fit - half, fit + half, color=color, alpha=.22, lw=0)
+            note = "均值逐点 95% CI"
+    ax.scatter(x, y, s=10, alpha=.85, linewidths=0, color=color,
+               label=f"{g} (n={n}, {note})", zorder=3)
 
 ax.set_xlabel("自变量")
 ax.set_ylabel("因变量")

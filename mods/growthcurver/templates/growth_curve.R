@@ -122,6 +122,7 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
     geom_point(aes(y = od, colour = sample), size = 2) +
     geom_line(aes(y = curve, colour = sample), linewidth = 0.9, na.rm = TRUE) +
     labs(x = "Time", y = "OD / Biomass", colour = "Sample",
+         caption = "Individual trajectories. No between-sample uncertainty estimated.",
          title = paste("Growth curve /", model)) +
     theme_bw()
   ggsave(file.path(out_dir, "growth_curve.png"), p, width = 6, height = 4.5, dpi = 300)

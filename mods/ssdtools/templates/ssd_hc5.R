@@ -56,7 +56,10 @@ write.csv(data.frame(hc5 = hc5, af = af, pnec = pnec),
           file.path(out_dir, "pnec.csv"), row.names = FALSE)
 
 p <- autoplot(fit) +
-  labs(title = NULL, x = sprintf("Concentration (%s)",unit), y = "Fraction affected") +
+  labs(title = NULL,
+       caption = if (all(is.finite(c(hc$lcl[idx], hc$ucl[idx]))))
+         sprintf("HC5 %.3g (95%% bootstrap CI %.3g to %.3g) %s", hc5, hc$lcl[idx], hc$ucl[idx], unit)
+       else "HC5 CI unavailable", x = sprintf("Concentration (%s)",unit), y = "Fraction affected") +
   theme_classic(base_size = 8) +
   theme(legend.position = "right")
 ggsave(file.path(out_dir, "ssd.png"), p, width = 120, height = 80,

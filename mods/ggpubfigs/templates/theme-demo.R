@@ -35,11 +35,20 @@ df <- data.frame(
 # ⚠️ friendly_pal() 返回的是**色值向量**，不是 ggplot2 的 scale。
 #    所以必须 scale_*_manual(values = ...)；写成 `+ friendly_pal(...)` 会报
 #    Can't add <palette> to a <ggplot> object。
-p <- ggplot(df, aes(t, y, colour = grp)) +
+# 同组同时间的每一行须代表独立实验单位。
+stopifnot(nrow(df) > 0, !anyNA(df[c("grp", "t")]), all(is.finite(df$y)))
+summary_df <- aggregate(y ~ grp + t, df, mean)
+summary_df$n <- aggregate(y ~ grp + t, df, length)$y
+summary_df$sem <- aggregate(y ~ grp + t, df, sd)$y / sqrt(summary_df$n)
+note <- if (any(summary_df$n > 1)) "均值 ± SEM" else "单次观测"
+if (any(summary_df$n == 1)) note <- paste(note, "n=1 无法估计误差")
+if (any(summary_df$n > 1)) note <- paste(note, "各点 n =", paste(sort(unique(summary_df$n)), collapse = ", "))
+p <- ggplot(summary_df, aes(t, y, colour = grp)) +
+  geom_errorbar(aes(ymin = y - sem, ymax = y + sem), width = .16, linewidth = .35, na.rm = TRUE) +
   geom_line(linewidth = .3, alpha = .5, aes(group = grp)) +
   geom_point(size = 1.5) +
   scale_colour_manual(values = friendly_pal("wong_eight", n = 3)) +
-  labs(x = "时间点", y = "表达量（标准化）", colour = NULL) +
+  labs(caption = note, x = "时间点", y = "表达量（标准化）", colour = NULL) +
   # ⚠️ 实测 args(theme_simple) 是 function() —— **这些主题函数不接受任何参数**。
   #    写 theme_simple(base_size = 8) 会报 unused argument。字号要自己补，
   #    见下面那行 theme()。

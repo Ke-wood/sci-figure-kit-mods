@@ -51,8 +51,13 @@ OKABE_ITO = ["#E69F00", "#56B4E9", "#009E73", "#F0E442",
 raw = Path("data.csv").read_bytes()
 df = pd.read_csv(io.BytesIO(raw), encoding="utf-8-sig")
 Path("input.sha256").write_text(hashlib.sha256(raw).hexdigest(), encoding="ascii")
+import numpy as np
+if df.empty or df["group"].isna().any() or not np.isfinite(df[['value']].to_numpy(float)).all():
+    raise ValueError("请检查组名和数值，缺失或非有限观测不能直接计入 n")
 GROUPS = list(dict.fromkeys(df["group"]))          # 保持出现顺序
 means = df.groupby("group")["value"].mean().reindex(GROUPS)
+# 每行须为一个独立实验单位，技术重复先在单位内汇总。
+counts = df.groupby("group")["value"].count().reindex(GROUPS)
 sems = df.groupby("group")["value"].sem().reindex(GROUPS)
 
 # ---- 作图 ----
@@ -60,8 +65,15 @@ fig, ax = plt.subplots(figsize=(W_MM / 25.4, H_MM / 25.4), dpi=DPI)
 xs = range(len(GROUPS))
 
 ax.bar(xs, means, width=.6, color="none", edgecolor="#3c4043", linewidth=.8,
-       yerr=sems, capsize=2,
-       error_kw={"elinewidth": .8, "ecolor": "#3c4043"})
+       zorder=1)
+valid = counts.to_numpy() >= 2
+if valid.any():
+    ax.errorbar(np.arange(len(GROUPS))[valid], means[valid], yerr=sems[valid],
+                fmt="none", capsize=2.5, elinewidth=.9, ecolor="#25292e", zorder=4)
+note = "均值 ± SEM" if valid.any() else "单次观测"
+if not valid.all():
+    note += "   n=1 无法估计误差"
+ax.set_title(note, fontsize=8, loc="left")
 
 for i, g in enumerate(GROUPS):
     pts = df.loc[df["group"] == g, "value"]
@@ -71,7 +83,7 @@ for i, g in enumerate(GROUPS):
                color=OKABE_ITO[i % len(OKABE_ITO)], label=g)
 
 ax.set_xticks(list(xs))
-ax.set_xticklabels(GROUPS)
+ax.set_xticklabels([f"{g}\n(n={n})" for g, n in zip(GROUPS, counts)], fontsize=8)
 ax.set_ylabel("测量值 (a.u.)")     # 注意：是 ASCII 连字符，不是 U+2212
 ax.spines[["top", "right"]].set_visible(False)
 ax.tick_params(width=.8, length=2.5)
