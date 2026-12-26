@@ -24,6 +24,9 @@ import matplotlib
 matplotlib.use("Agg")                      # 无头：工作台与 agent 都在无显示环境跑
 import matplotlib.pyplot as plt
 import pandas as pd
+import hashlib
+import io
+from pathlib import Path
 
 # ---- 中文字体（必须在任何绘图调用之前设）----
 plt.rcParams["font.sans-serif"] = ["SimHei", "Microsoft YaHei", "Noto Sans SC"]
@@ -45,7 +48,9 @@ OKABE_ITO = ["#E69F00", "#56B4E9", "#009E73", "#F0E442",
              "#0072B2", "#D55E00", "#CC79A7", "#999999"]
 
 # ---- 读数据。check.names 的 Python 对应物：不要改列名 ----
-df = pd.read_csv("data.csv", encoding="utf-8")
+raw = Path("data.csv").read_bytes()
+df = pd.read_csv(io.BytesIO(raw), encoding="utf-8-sig")
+Path("input.sha256").write_text(hashlib.sha256(raw).hexdigest(), encoding="ascii")
 GROUPS = list(dict.fromkeys(df["group"]))          # 保持出现顺序
 means = df.groupby("group")["value"].mean().reindex(GROUPS)
 sems = df.groupby("group")["value"].sem().reindex(GROUPS)

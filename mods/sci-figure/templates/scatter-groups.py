@@ -18,6 +18,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import hashlib
+import io
+from pathlib import Path
 
 plt.rcParams["font.sans-serif"] = ["SimHei", "Microsoft YaHei", "Noto Sans SC"]
 plt.rcParams["axes.unicode_minus"] = False
@@ -34,7 +37,9 @@ W_MM, H_MM, DPI = 183, 60, 300
 OKABE_ITO = ["#E69F00", "#56B4E9", "#009E73", "#F0E442",
              "#0072B2", "#D55E00", "#CC79A7", "#999999"]
 
-df = pd.read_csv("data.csv", encoding="utf-8")
+raw = Path("data.csv").read_bytes()
+df = pd.read_csv(io.BytesIO(raw), encoding="utf-8-sig")
+Path("input.sha256").write_text(hashlib.sha256(raw).hexdigest(), encoding="ascii")
 GROUPS = list(dict.fromkeys(df["group"]))
 
 fig, ax = plt.subplots(figsize=(W_MM / 25.4, H_MM / 25.4), dpi=DPI)
