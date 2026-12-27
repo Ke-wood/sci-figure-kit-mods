@@ -98,6 +98,7 @@ def distribution(ax, x, values, color, view):
 
 
 def plot(data, result, out, ylabel, view="points", theme="color"):
+    """Render saved estimates. With out=None the caller owns the live figure."""
     plt.rcParams.update({"font.size":8, "axes.spines.top":False, "axes.spines.right":False,
                          "pdf.fonttype":42, "svg.fonttype":"none", "axes.unicode_minus":False,
                          "font.sans-serif":["Microsoft YaHei","Noto Sans CJK SC","DejaVu Sans"],
@@ -134,6 +135,8 @@ def plot(data, result, out, ylabel, view="points", theme="color"):
     bx.set_ylim(len(labels)-.5, -.5)
     bx.set_title("B    Mean differences (95% CI)", loc="left", fontsize=9,weight="bold",pad=10)
     bx.set_xlabel(result["posthoc"]+"   /   all pairs")
+    if out is None:
+        return fig
     for ext in ("png","pdf","svg"):
         fig.savefig(out/("groups."+ext), dpi=300)
     plt.close(fig)

@@ -33,6 +33,7 @@ def load(raw):
 
 
 def render(rows, out, reference=None):
+    """Reuse the supplied bounds. With out=None return an unsaved figure."""
     plt.rcParams.update({"font.size":8,"axes.spines.top":False,"axes.spines.right":False,
                          "pdf.fonttype":42,"svg.fonttype":"none","text.parse_math":False,
                          "font.sans-serif":["Microsoft YaHei","Noto Sans CJK SC","DejaVu Sans"],
@@ -60,6 +61,8 @@ def render(rows, out, reference=None):
     ax.set_title(kind,loc="left",fontsize=9,pad=12)
     ax.grid(axis="x",color="#E7ECEF",lw=.5)
     ax.set_axisbelow(True)
+    if out is None:
+        return fig
     for ext in ("png","pdf","svg"):
         fig.savefig(out.with_suffix("."+ext),dpi=300)
     plt.close(fig)

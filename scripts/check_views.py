@@ -24,6 +24,11 @@ def check(root):
         if reference is None:
             reference = result
         assert reference==result
+        raw = module["read"]((base/"examples/groups.csv").read_bytes())
+        with patch.dict(module["plot"].__globals__, analyze=lambda *_: sys.exit("unexpected test")):
+            fig = module["plot"](raw, stats, None, "Value", view, theme)
+        assert len(fig.axes)==2
+        module["plt"].close(fig)
         svg = (out/"groups.svg").read_text("utf8")
         assert "95% t CI" in svg and "Games-Howell" in svg and "(n=5)" in svg
     for view in ("raincloud","violin"):
@@ -32,7 +37,11 @@ def check(root):
         module["distribution"](ax,0,[1,3,4],"#444444",view)
         assert len(ax.collections)==1, "Do not estimate density for n < 5"
         plt.close(fig)
-    print("OK: identical statistics across views, no small-sample density")
+    bounds = runpy.run_path(str(base/"templates/interval_plot.py"))
+    fig = bounds["render"]([("dose",3,2,4,"CI")],None)
+    assert list(fig.axes[0].lines[0].get_xdata())==[2,4]
+    bounds["plt"].close(fig)
+    print("OK: identical statistics across views, no small-sample density, reusable figures")
 
 
 if __name__=="__main__":
