@@ -2,17 +2,28 @@
 # Paired-effect analysis and publication figure using base R.
 #
 # Usage:
-#   Rscript paired-effect.R input.csv outdir
+#   Rscript paired-effect.R input.csv outdir [FIRST SECOND]
 #
 # Input:
 #   CSV with columns: id,before,after
+#
+# Optional arguments:
+#   FIRST, SECOND replace "Before" and "After" on the figure. Labels wider
+#   than 12 ASCII characters or containing non-ASCII characters are shown as
+#   A and B, with their original names recorded in the statistics CSV.
+#
+# Environment:
+#   FIGKIT_SVG=1 additionally writes outdir/paired-effect.svg.
 #
 # Outputs (never overwritten):
 #   outdir/paired-effect.pdf
 #   outdir/paired-effect.png
 #   outdir/paired-effect-stats.csv
+#   outdir/paired-effect.svg (when FIGKIT_SVG=1)
 
 options(stringsAsFactors = FALSE)
+
+MAX_UNMAPPED_LABEL_WIDTH <- 12L
 
 fail <- function(...) {
   stop(sprintf(...), call. = FALSE)
@@ -20,11 +31,47 @@ fail <- function(...) {
 
 usage <- function() {
   paste(
-    "Usage: Rscript paired-effect.R input.csv outdir",
+    "Usage: Rscript paired-effect.R input.csv outdir [FIRST SECOND]",
     "",
     "Input CSV columns: id,before,after",
     "The analysis is a two-sided paired t-test on after - before.",
+    "FIRST and SECOND optionally replace the Before and After figure labels.",
+    "Labels wider than 12 ASCII characters or containing non-ASCII characters",
+    "are shown as A and B; original names are saved in the statistics CSV.",
+    "Set FIGKIT_SVG=1 to also write paired-effect.svg.",
     sep = "\n"
+  )
+}
+
+label_has_non_ascii <- function(label) {
+  any(as.integer(charToRaw(label)) > 127L)
+}
+
+prepare_labels <- function(first_label, second_label) {
+  first_label <- trimws(first_label)
+  second_label <- trimws(second_label)
+  if (!nzchar(first_label) || !nzchar(second_label)) {
+    fail("FIRST and SECOND labels must not be empty.")
+  }
+  if (any(grepl("\r", c(first_label, second_label), fixed = TRUE)) ||
+      any(grepl("\n", c(first_label, second_label), fixed = TRUE))) {
+    fail("FIRST and SECOND labels must be single-line text.")
+  }
+
+  label_text <- c(first_label, second_label)
+  non_ascii <- vapply(label_text, label_has_non_ascii, logical(1))
+  mapped <- any(non_ascii)
+  if (!mapped) {
+    widths <- nchar(label_text, type = "width", allowNA = TRUE)
+    mapped <- anyNA(widths) || any(widths > MAX_UNMAPPED_LABEL_WIDTH)
+  }
+
+  list(
+    first = if (mapped) "A" else first_label,
+    second = if (mapped) "B" else second_label,
+    original_first = first_label,
+    original_second = second_label,
+    mapped = mapped
   )
 }
 
@@ -223,6 +270,10 @@ dodge_equal_x <- function(values, center, max_offset = 0.06) {
 draw_paired_plot <- function(result) {
   data <- result$data
   summary <- result$summary
+  labels <- result$labels
+  first_label <- labels$first
+  second_label <- labels$second
+  difference_label <- paste(second_label, "-", first_label)
   n <- nrow(data)
   before_x <- dodge_equal_x(data$before, center = 1)
   after_x <- dodge_equal_x(data$after, center = 2)
@@ -273,7 +324,7 @@ draw_paired_plot <- function(result) {
   )
   graphics::title(main = "A  Within-ID paired observations", adj = 0,
                   cex.main = 0.9, font.main = 2)
-  graphics::axis(1, at = c(1, 2), labels = c("Before", "After"),
+  graphics::axis(1, at = c(1, 2), labels = c(first_label, second_label),
                  col = axis_colour, col.axis = axis_colour, lwd = 0.8)
   graphics::axis(2, col = axis_colour, col.axis = axis_colour,
                  lwd = 0.8, cex.axis = 0.82)
@@ -304,11 +355,11 @@ draw_paired_plot <- function(result) {
     ylim = effect_limit,
     axes = FALSE,
     xlab = "",
-    ylab = "Difference (After - Before)"
+    ylab = sprintf("Difference (%s)", difference_label)
   )
   graphics::title(main = "B  Mean paired difference", adj = 0,
                   cex.main = 0.9, font.main = 2)
-  graphics::axis(1, at = 1, labels = "After - Before",
+  graphics::axis(1, at = 1, labels = difference_label,
                  col = axis_colour, col.axis = axis_colour, lwd = 0.8)
   graphics::axis(2, col = axis_colour, col.axis = axis_colour,
                  lwd = 0.8, cex.axis = 0.82)
@@ -341,8 +392,8 @@ draw_paired_plot <- function(result) {
 
   graphics::mtext(
     sprintf(
-      "n = %d pairs; lines connect the same ID; difference = After - Before.",
-      n
+      "n = %d pairs; lines connect the same ID; difference = %s.",
+      n, difference_label
     ),
     side = 1, outer = TRUE, line = 3.35, adj = 0.015,
     cex = 0.72, col = axis_colour
@@ -431,6 +482,28 @@ render_pdf <- function(path, result, width_mm, height_mm) {
   closed <- TRUE
 }
 
+render_svg <- function(path, result, width_mm, height_mm) {
+  width_in <- width_mm / 25.4
+  height_in <- height_mm / 25.4
+  grDevices::svg(
+    filename = path,
+    width = width_in,
+    height = height_in,
+    onefile = FALSE,
+    family = "sans",
+    bg = "white"
+  )
+  closed <- FALSE
+  on.exit({
+    if (!closed && grDevices::dev.cur() > 1L) {
+      grDevices::dev.off()
+    }
+  }, add = TRUE)
+  draw_paired_plot(result)
+  grDevices::dev.off()
+  closed <- TRUE
+}
+
 assert_file_signature <- function(path, signature, label) {
   if (!file.exists(path) || is.na(file.info(path)$size) ||
       file.info(path)$size <= 0) {
@@ -441,6 +514,23 @@ assert_file_signature <- function(path, signature, label) {
   actual <- readBin(con, what = "raw", n = length(signature))
   if (!identical(actual, signature)) {
     fail("%s output has an invalid file signature: %s", label, path)
+  }
+}
+
+assert_svg_document <- function(path) {
+  if (!file.exists(path) || is.na(file.info(path)$size) ||
+      file.info(path)$size <= 0) {
+    fail("SVG output is missing or empty: %s", path)
+  }
+  con <- file(path, open = "rb")
+  on.exit(close(con), add = TRUE)
+  prefix <- rawToChar(readBin(
+    con,
+    what = "raw",
+    n = as.integer(min(4096, file.info(path)$size))
+  ))
+  if (!grepl("<svg", prefix, fixed = TRUE)) {
+    fail("SVG output does not contain an SVG document element: %s", path)
   }
 }
 
@@ -477,18 +567,23 @@ main <- function() {
     cat(usage(), "\n", sep = "")
     return(invisible(NULL))
   }
-  if (length(args) != 2L) {
+  if (length(args) != 2L && length(args) != 4L) {
     fail("%s", usage())
   }
 
   input_path <- args[[1]]
   out_dir <- args[[2]]
+  first_label <- if (length(args) == 4L) args[[3]] else "Before"
+  second_label <- if (length(args) == 4L) args[[4]] else "After"
   if (!nzchar(trimws(input_path)) || !nzchar(trimws(out_dir))) {
     fail("Input path and output directory must not be empty.")
   }
+  labels <- prepare_labels(first_label, second_label)
+  want_svg <- identical(Sys.getenv("FIGKIT_SVG", unset = ""), "1")
 
   data <- read_pairs(input_path)
   result <- analyse_pairs(data)
+  result$labels <- labels
 
   if (file.exists(out_dir) && !dir.exists(out_dir)) {
     fail("Output path exists and is not a directory: %s", out_dir)
@@ -498,11 +593,11 @@ main <- function() {
     fail("Could not create output directory: %s", out_dir)
   }
 
-  outputs <- c(
-    pdf = "paired-effect.pdf",
-    png = "paired-effect.png",
-    csv = "paired-effect-stats.csv"
-  )
+  outputs <- c(pdf = "paired-effect.pdf", png = "paired-effect.png")
+  if (want_svg) {
+    outputs <- c(outputs, svg = "paired-effect.svg")
+  }
+  outputs <- c(outputs, csv = "paired-effect-stats.csv")
   targets <- file.path(out_dir, unname(outputs))
   names(targets) <- names(outputs)
   existing <- targets[file.exists(targets) | dir.exists(targets)]
@@ -526,11 +621,19 @@ main <- function() {
   staged <- file.path(staging, unname(outputs))
   names(staged) <- names(outputs)
 
+  stats_table <- result$summary
+  mapped_labels <- isTRUE(labels$mapped)
+  if (mapped_labels) {
+    stats_table$first_figure_label <- labels$first
+    stats_table$second_figure_label <- labels$second
+    stats_table$first_original_label <- labels$original_first
+    stats_table$second_original_label <- labels$original_second
+  }
   utils::write.csv(
-    result$summary,
+    stats_table,
     file = staged[["csv"]],
     row.names = FALSE,
-    quote = FALSE,
+    quote = mapped_labels,
     na = ""
   )
 
@@ -539,6 +642,9 @@ main <- function() {
   dpi <- 300
   render_png(staged[["png"]], result, width_mm, height_mm, dpi)
   render_pdf(staged[["pdf"]], result, width_mm, height_mm)
+  if (want_svg) {
+    render_svg(staged[["svg"]], result, width_mm, height_mm)
+  }
 
   assert_file_signature(
     staged[["pdf"]],
@@ -550,6 +656,9 @@ main <- function() {
     as.raw(c(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)),
     "PNG"
   )
+  if (want_svg) {
+    assert_svg_document(staged[["svg"]])
+  }
   if (!file.exists(staged[["csv"]]) ||
       is.na(file.info(staged[["csv"]])$size) ||
       file.info(staged[["csv"]])$size <= 0) {
@@ -559,7 +668,7 @@ main <- function() {
   committed <- character()
   tryCatch(
     {
-      for (key in c("pdf", "png", "csv")) {
+      for (key in names(outputs)) {
         commit_one_no_overwrite(staged[[key]], targets[[key]])
         committed <- c(committed, targets[[key]])
       }
@@ -589,12 +698,13 @@ main <- function() {
     format_number(s$t_statistic, 6L),
     format_p_value(s$p_value)
   ))
-  cat(sprintf(
-    "Outputs:\n  %s\n  %s\n  %s\n",
-    normalizePath(targets[["pdf"]], winslash = "/", mustWork = FALSE),
-    normalizePath(targets[["png"]], winslash = "/", mustWork = FALSE),
-    normalizePath(targets[["csv"]], winslash = "/", mustWork = FALSE)
-  ))
+  cat("Outputs:\n")
+  for (path in unname(targets)) {
+    cat(sprintf(
+      "  %s\n",
+      normalizePath(path, winslash = "/", mustWork = FALSE)
+    ))
+  }
   invisible(NULL)
 }
 

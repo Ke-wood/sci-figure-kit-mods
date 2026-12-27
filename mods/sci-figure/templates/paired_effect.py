@@ -1,7 +1,7 @@
 """Standalone paired before-after analysis and publication figure.
 
 Usage:
-    python paired_effect.py input.csv outdir
+    python paired_effect.py input.csv outdir [--labels FIRST SECOND]
 
 Input CSV columns:
     id, before, after
@@ -82,6 +82,64 @@ class AnalysisResult:
     t_statistic: float
     degrees_of_freedom: int
     p_value: float
+
+
+@dataclass(frozen=True)
+class PlotLabels:
+    first: str
+    second: str
+    plot_first: str
+    plot_second: str
+    custom: bool
+
+    @property
+    def difference_definition(self) -> str:
+        if self.custom:
+            return f"{self.second} - {self.first}"
+        return "after - before"
+
+    @property
+    def plot_difference_definition(self) -> str:
+        return f"{self.plot_second} - {self.plot_first}"
+
+
+def default_labels() -> PlotLabels:
+    return PlotLabels(
+        first="Before",
+        second="After",
+        plot_first="Before",
+        plot_second="After",
+        custom=False,
+    )
+
+
+def resolve_labels(raw_labels: list[str] | None) -> PlotLabels:
+    if raw_labels is None:
+        return default_labels()
+    if len(raw_labels) != 2:
+        raise ValueError("--labels requires exactly two values: FIRST SECOND.")
+
+    first, second = (label.strip() for label in raw_labels)
+    for position, label in (("first", first), ("second", second)):
+        if not label:
+            raise ValueError(f"Label for {position} column must not be empty.")
+        if any(not character.isprintable() for character in label):
+            raise ValueError(
+                f"Label for {position} column must be a single printable line."
+            )
+
+    if first.isascii() and second.isascii() and max(len(first),len(second))<=12:
+        plot_first, plot_second = first, second
+    else:
+        plot_first, plot_second = "A", "B"
+
+    return PlotLabels(
+        first=first,
+        second=second,
+        plot_first=plot_first,
+        plot_second=plot_second,
+        custom=True,
+    )
 
 
 def parse_finite_value(text: str, column: str, row_number: int, identifier: str) -> float:
@@ -293,7 +351,14 @@ def equal_value_offsets(values: np.ndarray, max_half_span: float = 0.12) -> np.n
     return offsets
 
 
-def render_figure(data: PairData, result: AnalysisResult) -> dict[str, bytes]:
+def render_figure(
+    data: PairData,
+    result: AnalysisResult,
+    labels: PlotLabels | None = None,
+) -> dict[str, bytes]:
+    if labels is None:
+        labels = default_labels()
+
     plt.rcParams.update(
         {
             "font.family": "sans-serif",
@@ -392,7 +457,10 @@ def render_figure(data: PairData, result: AnalysisResult) -> dict[str, bytes]:
             float(np.min(combined_values)) - combined_padding,
             float(np.max(combined_values)) + combined_padding,
         )
-        pairs_axis.set_xticks([0.0, 1.0], ["Before", "After"])
+        pairs_axis.set_xticks(
+            [0.0, 1.0],
+            [labels.plot_first, labels.plot_second],
+        )
         pairs_axis.set_ylabel("Measured value")
         pairs_axis.set_title(
             "A  Within-ID paired observations",
@@ -446,8 +514,10 @@ def render_figure(data: PairData, result: AnalysisResult) -> dict[str, bytes]:
             float(np.min(effect_values)) - effect_padding,
             float(np.max(effect_values)) + effect_padding,
         )
-        effect_axis.set_xticks([1.0], ["After - Before"])
-        effect_axis.set_ylabel("Difference (After - Before)")
+        effect_axis.set_xticks([1.0], [labels.plot_difference_definition])
+        effect_axis.set_ylabel(
+            f"Difference ({labels.plot_difference_definition})"
+        )
         effect_axis.set_title(
             "B  Mean paired difference",
             loc="left",
@@ -468,7 +538,7 @@ def render_figure(data: PairData, result: AnalysisResult) -> dict[str, bytes]:
             0.012,
             0.150,
             f"n = {result.n_pairs} pairs; lines connect the same ID; "
-            "difference = After - Before.",
+            f"difference = {labels.plot_difference_definition}.",
             ha="left",
             va="bottom",
             fontsize=7.2,
@@ -533,7 +603,11 @@ def build_stats_json(
     input_path: Path,
     data: PairData,
     result: AnalysisResult,
+    labels: PlotLabels | None = None,
 ) -> bytes:
+    if labels is None:
+        labels = default_labels()
+
     payload = {
         "n": result.n_pairs,
         "mean_before": result.mean_before,
@@ -549,7 +623,12 @@ def build_stats_json(
         "p_value": result.p_value,
         "alternative": "two-sided",
         "test": "paired t-test",
-        "difference_definition": "after - before",
+        "difference_definition": labels.difference_definition,
+        "first_label": labels.first,
+        "second_label": labels.second,
+        "plot_first_label": labels.plot_first,
+        "plot_second_label": labels.plot_second,
+        "plot_difference_definition": labels.plot_difference_definition,
         "input_file": input_path.name,
         "input_sha256": data.input_sha256,
         "numpy_version": np.__version__,
@@ -613,6 +692,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("input_csv", help="CSV file with columns id,before,after")
     parser.add_argument("outdir", help="Output directory; existing outputs are never overwritten")
+    parser.add_argument(
+        "--labels",
+        nargs=2,
+        metavar=("FIRST", "SECOND"),
+        help=(
+            "Labels for the first and second input columns. "
+            "Non-ASCII labels are drawn as A and B so PNG/PDF fonts remain "
+            "portable; full labels are recorded in stats.json."
+        ),
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -623,11 +712,12 @@ def main(argv: list[str] | None = None) -> int:
 
         input_path = Path(args.input_csv)
         outdir = Path(args.outdir)
+        labels = resolve_labels(args.labels)
         data = read_pairs(input_path)
         result = analyze_pairs(data)
-        rendered = render_figure(data, result)
+        rendered = render_figure(data, result, labels)
         differences_csv = build_difference_csv(data)
-        stats_json = build_stats_json(input_path, data, result)
+        stats_json = build_stats_json(input_path, data, result, labels)
         outputs = [
             (OUTPUT_NAMES["png"], rendered["png"]),
             (OUTPUT_NAMES["pdf"], rendered["pdf"]),
