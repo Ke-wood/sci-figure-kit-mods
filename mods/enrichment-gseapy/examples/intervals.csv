@@ -1,0 +1,3 @@
+label,estimate,low,high,interval
+x,inf,0.8555109293351778,inf,"Conditional OR, pointwise 95% exact CI"
+y,1.2218581595783105,0.014177964118414071,40.49954978596947,"Conditional OR, pointwise 95% exact CI"

@@ -33,13 +33,13 @@ def read_genes(path: str, column: str | None) -> list[str]:
     if column:
         import pandas as pd
 
-        df = pd.read_csv(path, sep=None, engine="python")
+        df = pd.read_csv(path, sep=None, engine="python", dtype=str, keep_default_na=False)
         if column not in df.columns:
             raise SystemExit(f"列 {column!r} 不在 {path} 里：{list(df.columns)}")
-        values = df[column].astype(str).tolist()
+        values = df[column].str.strip().tolist()
     else:
         values = []
-        with open(path, encoding="utf-8") as fh:
+        with open(path, encoding="utf-8-sig") as fh:
             for line in fh:
                 line = line.strip()
                 if not line or line.startswith("#"):
@@ -53,6 +53,30 @@ def read_genes(path: str, column: str | None) -> list[str]:
     return out
 
 
+def exact_intervals(genes, background, gene_sets):
+    """Pointwise conditional OR and exact limits, independent of GSEApy's OR."""
+    from scipy.stats.contingency import odds_ratio
+    import pandas as pd
+    if isinstance(background,int):
+        raise ValueError("Exact intervals require a background ID list")
+    query, universe = set(genes), set(background)
+    if not query < universe:
+        raise ValueError("Query must be a proper subset of the background")
+    rows = []
+    for name, members in gene_sets.items():
+        group = set(members) & universe
+        if not group or group == universe:
+            continue
+        hits = len(query & group)
+        result = odds_ratio([[hits,len(query-group)],
+                             [len(group-query),len(universe-(query|group))]])
+        ci = result.confidence_interval()
+        rows.append([name,result.statistic,ci.low,ci.high,"Conditional OR, pointwise 95% exact CI"])
+    if not rows:
+        raise ValueError("No informative gene sets in the selected background")
+    return pd.DataFrame(rows, columns=["label","estimate","low","high","interval"])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--genes", required=True)
@@ -61,6 +85,7 @@ def main() -> int:
     ap.add_argument("--background", required=True, help="背景基因数（整数）或基因列表文件")
     ap.add_argument("--out", default="results")
     ap.add_argument("--cutoff", type=float, default=0.05)
+    ap.add_argument("--intervals", action="store_true", help="另算条件优势比及逐项精确区间")
     args = ap.parse_args()
 
     import gseapy as gp
@@ -75,6 +100,7 @@ def main() -> int:
         background = int(args.background)
 
     gene_sets = gp.read_gmt(args.sets)
+    intervals = exact_intervals(genes,background,gene_sets) if args.intervals else None
     res = gp.enrich(gene_list=genes, gene_sets=gene_sets, background=background, outdir=None)
     table = res.results.copy()
     # Set order can vary with the Python process hash seed.
@@ -91,6 +117,8 @@ def main() -> int:
     os.makedirs(args.out, exist_ok=True)
     tsv = os.path.join(args.out, "enrichment.tsv")
     table.to_csv(tsv, sep="\t", index=False)
+    if intervals is not None:
+        intervals.to_csv(os.path.join(args.out,"intervals.csv"),index=False)
 
     sig = table[padj < args.cutoff]
 
@@ -137,6 +165,9 @@ def main() -> int:
               "--cutoff", str(args.cutoff), "--out", os.path.abspath(args.out)]
     if args.gene_col:
         replay.extend(["--gene-col", args.gene_col])
+    if args.intervals:
+        replay.append("--intervals")
+        lines.append("intervals.csv 为逐项条件优势比及 95% 精确区间。未作多重校正，显著性仍按 FDR 判定。")
     lines += [
         "",
         "## 复核",

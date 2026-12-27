@@ -1,0 +1,2 @@
+label,estimate,low,high,interval
+x (n=3),2.0,0.3574621235894746,11.18999674660294,"Geometric mean EC50, 95% t CI (log scale)"

@@ -1,5 +1,7 @@
 # spss
 
+可离线运行 `python templates/spss_ooxml.py --xml results.xml --lc 0.5 --intervals intervals.csv`。从置信限度表读取剂量估计与上下限，供 sci-figure 的 interval_plot.py 使用。概率 0.5 指目标反应概率，置信水平取决于原分析。存在多个模型时先按 --table 选表并核对剂量单位。
+
 无人值守跑 **IBM SPSS Statistics**（`{root}/spss/stats.exe`，27.0.1）。
 这个 mod 不含 SPSS 本体，只给调用方式与纪律。
 

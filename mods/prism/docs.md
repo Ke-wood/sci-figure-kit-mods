@@ -1,5 +1,7 @@
 # prism
 
+已有 ordinaryAnovaModel 的 results.json 可离线运行 `python templates/prism_analyze.py --from-results results.json --intervals intervals.csv`。导出 Prism 原始列索引和均值差区间，保留源文件方向、区间水平和校正方法。请从原工程核对这些设置。无需启动 Prism。用 sci-figure 的 interval_plot.py 加 --reference 0 绘图。
+
 用本机 **GraphPad Prism**（`{root}/prism/prism.exe`，10.6.1）做统计分析。
 **只出数，不出图** —— 图的样子是二进制、脚本改不了，出图交给 cnsplots / ggplot2 更舒服。
 

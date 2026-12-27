@@ -23,10 +23,28 @@ hub 基因（本 mod）
 
 - `--genes`：每行一个基因符号（人用 `TP53`，鼠用 `Tp53`，斑马鱼小写）；
 - `--species`：9606 人 / 10090 鼠 / 7955 斑马鱼 / 7227 果蝇；
-- `--score`：STRING 置信度，400 中、700 高、150 低。
+- `--score`：在线 STRING 置信度，400 中、700 高、150 低；
+- `--edges`：本地 `node1,node2,score` CSV，`score` 为 0..1，可离线运行；
+- `--sensitivity`：输出阈值敏感性 `intervals.csv`，可附更严格阈值（按 1 封顶）。
 
 产物：`edges.csv`、`nodes.csv`（含三个拓扑指标）、`hub_genes.csv`、
-`network.graphml`（Cytoscape 直接打开）、`stats.json`。
+`network.graphml`（Cytoscape 直接打开）、`stats.json`；启用 `--sensitivity`
+时另有 `intervals.csv`。
+
+### 本地离线边表
+
+```powershell
+{root}/envs/figkit/Scripts/python.exe "<skill>/mods/network-tox/templates/ppi_network.py" `
+    --edges local_edges.csv --genes targets.txt --score 0.5 --sensitivity 0.8 --out results
+```
+
+- 本地 `score` 必须在 0..1；`--score` 默认 0.4；
+- 自环会删除，同一无向边的正向/反向重复只保留最高分；
+- `--genes` 可省略；其基因以及边表中的全部节点都保留，阈值过滤后无边的节点记为孤立节点；
+- `--sensitivity 0.8` 同时计算当前阈值与更严格阈值（最高 1，不填时为 1）下的 degree；
+  `intervals.csv` 列名固定为 `label,estimate,low,high,interval`，其中 `estimate/high`
+  是当前阈值 degree、`low` 是更严格阈值 degree；`interval` 写
+  `Degree threshold range <当前阈值>-<更严格阈值>`，表示确定性阈值范围，不是置信区间。
 
 ## 实测（2026-10-24，10 个靶点）
 

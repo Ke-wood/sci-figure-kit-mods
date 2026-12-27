@@ -23,7 +23,7 @@
       "tools": {
         "drc": "剂量反应拟合与有效剂量",
         "growthcurver": "生长曲线与增长率",
-        "mixture-tox": "联合暴露 CA / IA 预测",
+        "mixture-tox": "CA / IA 预测与实测 EC50 几何均值区间",
         "ssdtools": "物种敏感性分布与危害浓度"
       }
     },
@@ -33,14 +33,14 @@
         "pydeseq2": "Python RNA-seq 原始计数",
         "limma": "R 线性模型与对比",
         "clusterprofiler": "R 通路与基因集富集",
-        "enrichment-gseapy": "Python 基因集富集"
+        "enrichment-gseapy": "离线 ORA 与条件优势比精确区间"
       }
     },
     {
       "name": "网络与突变",
       "tools": {
         "wgcna": "共表达模块",
-        "network-tox": "网络毒理 · 手选",
+        "network-tox": "离线网络与阈值敏感性 · 手选",
         "maftools": "体细胞突变 MAF"
       }
     },
@@ -54,8 +54,8 @@
     {
       "name": "外部工具",
       "tools": {
-        "prism": "Prism 工程与程序桥接 · 手选",
-        "spss": "SPSS 文件与程序桥接 · 手选",
+        "prism": "工程桥接与离线均值差区间 · 手选",
+        "spss": "文件桥接与 LC/EC 区间 · 手选",
         "grobid-bridge": "文献结构化 · 实验性"
       }
     }

@@ -3,17 +3,20 @@
 
 用法（figkit 环境）：
   {root}/envs/figkit/Scripts/python.exe mixture_ca_ia.py \
-      --singles singles.csv --mixtures mixtures.csv --out results [--observed obs.csv]
+      --singles singles.csv --mixtures mixtures.csv --out results \
+      [--observed obs.csv] [--replicates replicates.csv]
 
 输入：
   singles.csv    compound, conc, response     ← 同一浓度单位，response 为随浓度下降的剩余响应（0–1）
   mixtures.csv   mixture, compound, fraction  ← 每个混合物的组分比例（每组和为 1）
   obs.csv（可选）mixture, ec50_observed       ← 实测混合物 EC50，用来算 TU 与偏差比
+  replicates.csv（可选）mixture, id, ec50_observed ← 独立重复；每混合物至少 2 个不同 id
 
 输出：
   results/ec50.csv       各混合物的 CA / IA 预测 EC50（可选：实测值与偏差比）
   results/curves.csv     两个模型的完整预测曲线（effect, concentration）
   results/params.csv     各单组分的 4PL 参数
+  results/intervals.csv  实测 EC50 几何均值及 95% log t CI（可选，仅供绘图）
   results/stats.json     输入哈希、样本量、判读
 """
 from __future__ import annotations
@@ -108,6 +111,7 @@ def main() -> int:
     ap.add_argument("--singles", required=True)
     ap.add_argument("--mixtures", required=True)
     ap.add_argument("--observed", default=None)
+    ap.add_argument("--replicates", default=None)
     ap.add_argument("--out", default="results")
     args = ap.parse_args()
 
@@ -124,6 +128,46 @@ def main() -> int:
             or mixtures[["mixture","compound","fraction"]].isna().any().any()
             or mixtures.duplicated(["mixture","compound"]).any()):
         raise ValueError("混合物或组分缺失、重复")
+
+    intervals = None
+    if args.replicates:
+        reps = pd.read_csv(args.replicates,dtype={"id":str})
+        need_rep = {"mixture", "id", "ec50_observed"}
+        if not need_rep.issubset(reps.columns):
+            print(f"! replicates.csv 需要 {sorted(need_rep)}", file=sys.stderr)
+            return 2
+        reps["id"] = reps["id"].str.strip()
+        values = pd.to_numeric(reps["ec50_observed"], errors="coerce")
+        unknown = set(reps["mixture"]) - set(mixtures["mixture"])
+        blank = any((reps[c].astype(str).str.strip() == "").any() for c in ("mixture", "id"))
+        if (reps.empty or reps[["mixture", "id"]].isna().any().any() or blank
+                or reps.duplicated(["mixture", "id"]).any()
+                or not np.isfinite(values).all() or (values <= 0).any()
+                or unknown):
+            raise ValueError("重复数据无效：混合物/ID 缺失、重复或不存在，EC50 必须为有限正值")
+        if (reps.groupby("mixture").size() < 2).any():
+            raise ValueError("每个混合物至少需要 2 个独立重复（不同 id）")
+
+        from scipy import stats
+
+        rows = []
+        for mid, sub in reps.groupby("mixture", sort=False):
+            logged = np.log(sub["ec50_observed"].to_numpy(float))
+            estimate = float(np.exp(logged.mean()))
+            half = float(stats.t.ppf(0.975, len(logged) - 1)
+                         * logged.std(ddof=1) / np.sqrt(len(logged)))
+            rows.append({
+                "label": f"{mid} (n={len(logged)})",
+                "estimate": estimate,
+                "low": float(np.exp(logged.mean() - half)),
+                "high": float(np.exp(logged.mean() + half)),
+                "interval": "Geometric mean EC50, 95% t CI (log scale)",
+            })
+        intervals = pd.DataFrame(rows, columns=["label", "estimate", "low", "high", "interval"])
+        bounds = intervals[["low","estimate","high"]].to_numpy()
+        if not np.isfinite(bounds).all() or (bounds <= 0).any():
+            raise ValueError("实测 EC50 的区间超出可表示范围")
+
     params = {}
     rows = []
     for name, sub in singles.groupby("compound"):
@@ -174,6 +218,8 @@ def main() -> int:
 
     pd.DataFrame(summary).to_csv(os.path.join(args.out, "ec50.csv"), index=False)
     pd.DataFrame(curves).to_csv(os.path.join(args.out, "curves.csv"), index=False)
+    if intervals is not None:
+        intervals.to_csv(os.path.join(args.out, "intervals.csv"), index=False)
 
     stats = {
         "singles": os.path.abspath(args.singles),
@@ -191,6 +237,10 @@ def main() -> int:
             "tu_ca": "Σ(fi·C_obs/EC50i)：与 1 的偏差仅供描述",
         },
     }
+    for name in ("replicates","observed"):
+        if getattr(args,name):
+            with open(getattr(args,name),"rb") as raw:
+                stats[name+"_sha256"] = hashlib.sha256(raw.read()).hexdigest()
     with open(os.path.join(args.out, "stats.json"), "w", encoding="utf-8") as fh:
         json.dump(stats, fh, ensure_ascii=False, indent=2)
 

@@ -20,6 +20,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import math
 import hashlib
 import json
 import os
@@ -64,15 +66,47 @@ def col_index(sample) -> int | None:
         return None
 
 
+def export_intervals(path, target):
+    """Read saved Prism results without launching or interacting with Prism."""
+    with open(path, encoding="utf-8-sig") as fh:
+        model = json.load(fh)["content"]["ordinaryAnovaModel"]
+    tests = []
+    walk_pairs(model["multipleComparisons"], tests)
+    rows = {}
+    for test in tests:
+        a,b = (col_index(test.get(key)) for key in ("sample1","sample2"))
+        ci = test["meansDifferenceCI"]
+        point,lo,hi = map(float,(test["meansDifference"],ci["lower"],ci["upper"]))
+        if (a is None or b is None or a == b or (a,b) in rows
+                or not all(map(math.isfinite,(point,lo,hi))) or not lo <= point <= hi):
+            raise ValueError("Invalid or ambiguous Prism comparison")
+        rows[a,b] = [f"col {a} vs {b}",point,lo,hi,"Prism mean difference CI (source level)"]
+    if not rows:
+        raise ValueError("No Prism mean difference intervals")
+    with open(target,"x",newline="",encoding="utf8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["label","estimate","low","high","interval"])
+        writer.writerows(rows.values())
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--template", required=True)
-    ap.add_argument("--data", required=True, help="宽表 CSV：无表头、行=重复、列=组")
+    ap.add_argument("--template")
+    ap.add_argument("--data", help="宽表 CSV：无表头、行=重复、列=组")
+    ap.add_argument("--from-results", help="仅读取已有 results.json")
+    ap.add_argument("--intervals", help="另存用于区间图的 CSV")
     ap.add_argument("--out", default="results")
     ap.add_argument("--exe", default=os.environ.get("PRISM_EXE") or DEFAULT_EXE)
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--keep-workdir", default=None, help="默认建在 <out>/.prism_work")
     args = ap.parse_args()
+    if args.from_results or args.intervals:
+        if not (args.from_results and args.intervals) or args.template or args.data:
+            ap.error("离线模式使用 --from-results 和 --intervals，不使用 --template 或 --data")
+        export_intervals(args.from_results,args.intervals)
+        return 0
+    if not args.template or not args.data:
+        ap.error("需要 --template 和 --data")
 
     import pandas as pd
 

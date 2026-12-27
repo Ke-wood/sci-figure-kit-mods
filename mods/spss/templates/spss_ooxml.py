@@ -31,6 +31,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import math
 import json
 import os
 import sys
@@ -502,7 +504,7 @@ def _ci_ordered(lower, point, upper) -> bool:
         lo, po, up = float(lower), float(point), float(upper)
     except (TypeError, ValueError):
         return False
-    return lo <= po <= up
+    return all(map(math.isfinite,(lo,po,up))) and lo <= po <= up
 
 
 # 列维度类目名的语义识别：不同语言/版本写法不同，靠关键词归类。
@@ -700,7 +702,10 @@ def main() -> int:
     ap.add_argument("--find", help="在选中表里找含该关键词的行，只打印命中的数字")
     ap.add_argument("--lc", nargs="?", const="0.5",
                     help="直接抽 LC/EC 点估计与 CI；可带概率（默认 0.5 = LC50）")
+    ap.add_argument("--intervals", help="导出 --lc 提取的区间 CSV")
     args = ap.parse_args()
+    if args.intervals and (not args.lc or args.list):
+        ap.error("--intervals 需要 --xml 和 --lc")
 
     xml_path = args.xml or args.list
     if not xml_path:
@@ -763,7 +768,9 @@ def main() -> int:
         except ValueError:
             print(f"! --lc 的概率要是数字：{args.lc}", file=sys.stderr)
             return 2
-        got = extract_lc(tables, p)
+        if not 0 < p < 1:
+            ap.error("LC/EC 概率须在 0 和 1 之间")
+        got = extract_lc([selected] if selected is not None else tables, p)
         if got is None:
             print("! 没找到 Confidence Limits 表里的该概率档。\n"
                   "  先跑 --list 看有没有 Confidence Limits 表；"
@@ -777,6 +784,14 @@ def main() -> int:
                   "  请用 --list 核对表结构，不要直接使用这三个数。",
                   file=sys.stderr)
             return 3
+        if args.intervals:
+            if not _ci_ordered(got["lower"],got["point"],got["upper"]):
+                return 3
+            with open(args.intervals,"x",newline="",encoding="utf8") as fh:
+                writer = csv.writer(fh)
+                writer.writerow(["label","estimate","low","high","interval"])
+                writer.writerow([f"LC/EC {p*100:g}%",got["point"],got["lower"],got["upper"],
+                                 got.get("cl_type") or "SPSS CI (source level)"])
         return 0
 
     if args.find:

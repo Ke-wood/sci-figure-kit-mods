@@ -1,0 +1,5 @@
+label,estimate,low,high,interval
+A,1,1,1,Degree threshold range 0.4-0.8
+B,2,1,2,Degree threshold range 0.4-0.8
+C,1,0,1,Degree threshold range 0.4-0.8
+D,0,0,0,Degree threshold range 0.4-0.8

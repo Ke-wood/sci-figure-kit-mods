@@ -23,17 +23,26 @@ params.csv 中 ec50 是 4PL 上下渐近线的中点浓度。曲线、混合 EC5
 
 ```powershell
 {root}/envs/figkit/Scripts/python.exe "<skill>/mods/mixture-tox/templates/mixture_ca_ia.py" `
-    --singles singles.csv --mixtures mixtures.csv --out results [--observed obs.csv]
+    --singles singles.csv --mixtures mixtures.csv --out results `
+    [--observed obs.csv] [--replicates replicates.csv]
 ```
 
 ```
 singles.csv    compound, conc, response      剩余响应 0–1，随浓度下降
 mixtures.csv   mixture, compound, fraction   每个混合物的比例，和为 1
 obs.csv        mixture, ec50_observed        可选，用来算 MDR 与 TU
+replicates.csv mixture, id, ec50_observed    可选，独立重复；每个混合物至少 2 个不同 id
 ```
 
 产物：`ec50.csv`（CA/IA 预测、MDR、TU）、`curves.csv`（两条预测曲线）、
-`params.csv`（单组分 4PL 参数）、`stats.json`。
+`params.csv`（单组分 4PL 参数）、`stats.json`；提供 `replicates.csv` 时另有
+`intervals.csv`。
+
+`intervals.csv` 的列固定为 `label,estimate,low,high,interval`。每个混合物按独立
+`id` 计算实测 EC50 的几何均值及 95% log t CI，`label` 内含样本量 `n`，
+`interval` 标注为 `Geometric mean EC50, 95% t CI (log scale)`。这是实测 EC50 的
+描述性区间，用于绘图误差线，不是 CA/IA 模型预测的置信带。输入须有有限的
+正 EC50、非空且不重复的混合物/ID，并且每个混合物至少含 2 个独立单位。
 
 ## 判读与解析对照
 

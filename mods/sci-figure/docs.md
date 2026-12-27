@@ -1,5 +1,9 @@
 # sci-figure（模板库）
 
+## 五个本地 Mod 的共用区间图
+
+运行 `python templates/interval_plot.py intervals.csv figure`，可用 `--reference 0` 添加零差值线。统一列名为 label,estimate,low,high,interval，每份表限一种区间定义且各行标签唯一。按原始顺序每 16 行一页，生成 PNG、PDF、SVG 和输入摘要。不重新计算统计结果。条件优势比默认参考线为 1，无穷上限以箭头表示。网络图中的范围仅代表阈值敏感性。
+
 ## P2.5 自有分析模板
 
 在本 Mod 目录内运行。使用 figkit 的 Python、NumPy、Matplotlib 和 SciPy 1.16 以上。输入为 UTF-8 CSV，输出使用新目录。示例均为合成数据。

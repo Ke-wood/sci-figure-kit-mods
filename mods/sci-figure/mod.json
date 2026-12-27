@@ -48,7 +48,8 @@
     "templates/bar-with-points.py",
     "templates/scatter-groups.py",
     "templates/group_effects.py",
-    "templates/paired_effect.py"
+    "templates/paired_effect.py",
+    "templates/interval_plot.py"
   ],
   "requires_review": false,
   "detection": {
