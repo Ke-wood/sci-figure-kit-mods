@@ -75,7 +75,20 @@ def main() -> int:
                 problems.append(f"{name}: {where} 含本机绝对路径 {val[:60]!r}")
 
     with open(os.path.join(MODS, "_catalog.json"), encoding="utf-8") as fh:
-        entries = json.load(fh)["catalog"]
+        catalog = json.load(fh)
+        entries = catalog["catalog"]
+    tasks = catalog["tasks"]
+    mapped = [mid for task in tasks for mid in task["tools"]]
+    if sorted(mapped) != sorted(ids) or len(set(t["name"] for t in tasks)) != len(tasks):
+        problems.append("任务分组必须唯一并覆盖每个 Mod 一次")
+    for item in catalog["recommendations"]:
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", item["repo"]) or not item["summary"]:
+            problems.append("项目推荐缺少仓库或说明")
+    for mid in ids:
+        with open(os.path.join(MODS, mid, "mod.json"), encoding="utf8") as fh:
+            for name in json.load(fh).get("templates", []):
+                if not os.path.isfile(os.path.join(MODS, mid, name)):
+                    problems.append(f"{mid} 缺少模板 {name}")
     registered = {e["id"] for e in entries if e["status"] == "authored"}
     for e in entries:
         if e["id"] not in ids:

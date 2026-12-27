@@ -1,5 +1,92 @@
 {
   "schema": 1,
+  "tasks": [
+    {
+      "name": "统计与出图",
+      "tools": {
+        "sci-figure": "独立组与配对数据 · Python 估计图、散点和柱图",
+        "ggpubfigs": "R 配对分析与期刊主题",
+        "icarus-figures": "特色图型 · 雨云图等，使用独立环境"
+      }
+    },
+    {
+      "name": "配色",
+      "tools": {
+        "khroma": "R 分类色板 · Tol 方案",
+        "colorcet": "Python 连续色阶与多类别",
+        "paletteer": "R 跨库色板检索",
+        "palettable": "Python 固定离散色表"
+      }
+    },
+    {
+      "name": "剂量、生长与毒性",
+      "tools": {
+        "drc": "剂量反应拟合与有效剂量",
+        "growthcurver": "生长曲线与增长率",
+        "mixture-tox": "联合暴露 CA / IA 预测",
+        "ssdtools": "物种敏感性分布与危害浓度"
+      }
+    },
+    {
+      "name": "表达与富集",
+      "tools": {
+        "pydeseq2": "Python RNA-seq 原始计数",
+        "limma": "R 线性模型与对比",
+        "clusterprofiler": "R 通路与基因集富集",
+        "enrichment-gseapy": "Python 基因集富集"
+      }
+    },
+    {
+      "name": "网络与突变",
+      "tools": {
+        "wgcna": "共表达模块",
+        "network-tox": "网络毒理 · 手选",
+        "maftools": "体细胞突变 MAF"
+      }
+    },
+    {
+      "name": "预测与解释",
+      "tools": {
+        "rms": "回归建模与校准",
+        "shap": "模型特征贡献"
+      }
+    },
+    {
+      "name": "外部工具",
+      "tools": {
+        "prism": "Prism 工程与程序桥接 · 手选",
+        "spss": "SPSS 文件与程序桥接 · 手选",
+        "grobid-bridge": "文献结构化 · 实验性"
+      }
+    }
+  ],
+  "recommendations": [
+    {
+      "repo": "ACCLAB/DABEST-python",
+      "env": "Python",
+      "summary": "Bootstrap 效应量与估计图，优先对照小样本区间算法"
+    },
+    {
+      "repo": "mjskay/ggdist",
+      "env": "R",
+      "summary": "分布、半眼图和多层区间，适合展示不确定性"
+    },
+    {
+      "repo": "easystats/effectsize",
+      "env": "R",
+      "summary": "标准化效应量及区间，适合交叉核对计算口径"
+    },
+    {
+      "repo": "slowkow/ggrepel",
+      "env": "R",
+      "summary": "散点图文字避让，需检查省略标签"
+    },
+    {
+      "repo": "trevorld/ggpattern",
+      "env": "R",
+      "summary": "黑白印刷纹理填充，需复核矢量导出"
+    }
+  ],
   "_about": "已知的 mod 目录。status=authored 表示 mods/<id>/mod.json 已写好、可直接装；status=candidate 表示只是登记了来源，要装得先跑 mod.py add。purpose 分 plot（出图）/ analysis（只产分析结果）/ both；缺省 plot。这份文件可分享（进 zip），不含任何机器本地路径。",
   "catalog": [
     {
