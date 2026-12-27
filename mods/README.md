@@ -1,5 +1,7 @@
 # mods —— 本仓库的全部 mod
 
+[P2.5 自有 Mod 更新计划](../P2.5-mods.md) · [P1 逐项评估](../P1-review.md)
+
 每个子目录是一个 mod，最小集合 `mod.json` + `docs.md`。
 它们**不能自带安装命令**：真正装什么由核心仓库的 `mod.py` 按 `type` / `env` 决定。
 
