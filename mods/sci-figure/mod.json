@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sci-figure",
   "name": "sci-figure",
-  "summary": "AI skill for scientific figure generation, tuned for SCI and Elsevier-style manuscript figures with Python and R examples.",
+  "summary": "独立组和配对估计图 · Welch’s ANOVA、Games–Howell、One-way ANOVA、Tukey HSD、Paired t-test。保留柱图与回归散点。",
   "type": "snippets",
   "env": null,
   "source": {
@@ -28,13 +28,27 @@
       "backend": "snippet:references/qa-checklist.md",
       "why": "投稿前容易漏的检查项",
       "fallback": "无"
+    },
+    {
+      "intent": "独立组原始点、均值区间及多重比较差值图",
+      "backend": "snippet:templates/group_effects.py",
+      "why": "P2.5 本地模板，含样本量及 95% CI",
+      "fallback": "检查设计和数据格式"
+    },
+    {
+      "intent": "配对连线与均值差区间图",
+      "backend": "snippet:templates/paired_effect.py",
+      "why": "P2.5 本地模板，含样本量及 95% CI",
+      "fallback": "检查设计和数据格式"
     }
   ],
   "license": "MIT",
   "docs": "docs.md",
   "templates": [
     "templates/bar-with-points.py",
-    "templates/scatter-groups.py"
+    "templates/scatter-groups.py",
+    "templates/group_effects.py",
+    "templates/paired_effect.py"
   ],
   "requires_review": false,
   "detection": {
@@ -46,7 +60,7 @@
     "paths_seen": 33
   },
   "notes": "人工确认：这是一个 Claude skill，不是包。取它 examples/ 与 references/ 里的模板用（type=snippets，不装任何东西）。requires_review 已由人工解除。",
-  "purpose": "plot",
+  "purpose": "both",
   "discovery": {
     "group": "figure",
     "domains": [

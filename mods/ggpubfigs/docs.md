@@ -1,5 +1,11 @@
 # ggpubfigs
 
+## P2.5 本地配对分析
+
+在当前 Mod 目录运行 `Rscript --vanilla templates/paired-effect.R examples/pairs.csv paired`。此扩展只依赖 base R，与上游期刊主题独立。[查看合成数据样图](examples/paired.png)。
+
+每个独立实验单位占一行，列为 id,before,after。对 after 减 before 做双侧 Paired t-test，要求差值近似正态。重复 ID、缺失、无穷或零差值方差会中止。输出 PNG、PDF 和统计 CSV，包含有效配对数、均值差和 95% t CI。与 sci-figure 的 Python 版使用相同口径。
+
 色盲友好配色 + ggplot2 期刊主题扩展（133★，MIT，不在 CRAN）。
 
 来源：https://github.com/JLSteenwyk/ggpubfigs

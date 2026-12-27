@@ -1,5 +1,21 @@
 # sci-figure（模板库）
 
+## P2.5 自有分析模板
+
+在本 Mod 目录内运行。使用 figkit 的 Python、NumPy、Matplotlib 和 SciPy 1.16 以上。输入为 UTF-8 CSV，输出使用新目录。示例均为合成数据。
+
+```sh
+python templates/group_effects.py examples/groups.csv welch
+python templates/group_effects.py examples/groups.csv pooled --equal-var
+python templates/paired_effect.py examples/pairs.csv paired
+```
+
+- [独立组样图](examples/groups.png) 左侧展示原始点和各组均值的 95% t CI，右侧为后组减前组的多重比较区间。严格使用 group,value 两列，按首次出现排序。每组至少两个独立单位且方差为正，技术重复先按实验单位汇总。每页支持 2 至 6 组。用 --ylabel 指定测量名称和单位。
+- 默认 Welch’s ANOVA 与 Games–Howell。预先有共同方差假设时使用 --equal-var 调用 One-way ANOVA 与 Tukey HSD，样本数不等时使用 Tukey–Kramer。需评估独立性、分布和异常值，小样本时解释区间需谨慎。所有组对均输出，stats.json 中 p_adjusted 已计入同族比较。
+- [配对样图](examples/paired.png) 要求 id,before,after，独立实验单位各占一行。差值为 after 减 before，双侧 Paired t-test 假定差值近似正态。相同数值的点横向分开。不可把重复测量的多时间点拆成多次未校正检验。
+
+两套脚本导出 PNG、PDF、SVG 以及 stats.json。配对还输出逐行差值。原有柱图与回归模板仍可单独使用。
+
 一套 SCI / Elsevier 风格的绘图脚本模板与参考文档（MIT）。
 
 来源：https://github.com/xiao-yuling/sci-figure

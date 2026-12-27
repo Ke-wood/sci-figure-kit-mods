@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "ggpubfigs",
   "name": "ggpubfigs",
-  "summary": "colorblind friendly color palettes and ggplot2 graphic system extensions for publication-quality scientific figures",
+  "summary": "R 期刊主题与色板，另含本地 base R 配对分析、连线图和均值差 95% CI。",
   "type": "rgh",
   "env": "r",
   "source": {
@@ -31,12 +31,19 @@
       "backend": "ggpubfigs",
       "why": "theme_grid / theme_simple / theme_black 等 8 个现成主题",
       "fallback": "theme_classic() / theme_bw()"
+    },
+    {
+      "intent": "使用 R 计算配对均值差与 95% CI",
+      "backend": "snippet:templates/paired-effect.R",
+      "why": "P2.5 本地模板，含样本量及 95% CI",
+      "fallback": "检查设计和数据格式"
     }
   ],
   "license": "MIT + file LICENSE",
   "docs": "docs.md",
   "templates": [
-    "templates/theme-demo.R"
+    "templates/theme-demo.R",
+    "templates/paired-effect.R"
   ],
   "requires_review": false,
   "detection": {
@@ -49,7 +56,7 @@
     "paths_seen": 385
   },
   "notes": "不在 CRAN（404），走 GitHub。默认分支是 master 不是 main。GitHub API 报 NOASSERTION 是它读不懂 R 风格的 LICENSE 文件，LICENSE.md 正文是完整 MIT。",
-  "purpose": "plot",
+  "purpose": "both",
   "discovery": {
     "group": "palette",
     "domains": [

@@ -92,10 +92,10 @@
     {
       "id": "ggpubfigs",
       "name": "ggpubfigs",
-      "summary": "colorblind friendly color palettes and ggplot2 graphic system extensions for publication-quality scientific figures",
+      "summary": "R 期刊主题与色板，另含本地 base R 配对分析、连线图和均值差 95% CI。",
       "type": "rgh",
       "env": "r",
-      "purpose": "plot",
+      "purpose": "both",
       "status": "authored",
       "source": {
         "kind": "github",
@@ -150,10 +150,10 @@
     {
       "id": "sci-figure",
       "name": "sci-figure",
-      "summary": "AI skill for scientific figure generation, tuned for SCI and Elsevier-style manuscript figures with Python and R examples.",
+      "summary": "独立组和配对估计图 · Welch’s ANOVA、Games–Howell、One-way ANOVA、Tukey HSD、Paired t-test。保留柱图与回归散点。",
       "type": "snippets",
       "env": null,
-      "purpose": "plot",
+      "purpose": "both",
       "status": "authored",
       "source": {
         "kind": "github",
