@@ -1,0 +1,45 @@
+"""Exercise each display without changing any inferential results."""
+from pathlib import Path
+import json
+import runpy
+import sys
+import tempfile
+from unittest.mock import patch
+
+base = Path(__file__).resolve().parents[1]/"mods/sci-figure"
+script = base/"templates/group_effects.py"
+module = runpy.run_path(str(script))
+
+
+def check(root):
+    reference = None
+    for view,theme in (("points","color"),("box","mono"),("violin","muted"),("raincloud","color")):
+        out = root/view
+        with patch.object(sys,"argv",[str(script),str(base/"examples/groups.csv"),str(out),
+                                      "--view",view,"--theme",theme]):
+            module["main"]()
+        stats = json.loads((out/"stats.json").read_text("utf8"))
+        assert stats["theme"]==theme and stats["view"]==view
+        result = [stats[k] for k in ("F","df1","df2","p","pairs","groups","input_sha256")]
+        if reference is None:
+            reference = result
+        assert reference==result
+        svg = (out/"groups.svg").read_text("utf8")
+        assert "95% t CI" in svg and "Games-Howell" in svg and "(n=5)" in svg
+    for view in ("raincloud","violin"):
+        plt = module["plt"]
+        fig,ax = plt.subplots()
+        module["distribution"](ax,0,[1,3,4],"#444444",view)
+        assert len(ax.collections)==1, "Do not estimate density for n < 5"
+        plt.close(fig)
+    print("OK: identical statistics across views, no small-sample density")
+
+
+if __name__=="__main__":
+    if len(sys.argv)>1:
+        root=Path(sys.argv[1])
+        root.mkdir(parents=True)
+        check(root)
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            check(Path(tmp))

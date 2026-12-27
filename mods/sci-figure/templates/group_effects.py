@@ -61,35 +61,78 @@ def analyze(data, pooled=False):
                 groups=groups, pairs=pairs, scipy=scipy.__version__)
 
 
-def plot(data, result, out, ylabel):
+VIEWS = {"points":"Raw data","box":"Box plot","violin":"Violin","raincloud":"Raincloud"}
+THEMES = {
+    "color": ["#0072B2","#D55E00","#008365","#995486","#866800","#48556C"],
+    "muted": ["#365D78","#B05542","#31746A","#866888","#89652F","#626672"],
+    "mono": ["#31363A"]*6,
+}
+
+
+def distribution(ax, x, values, color, view):
+    """Separate the distribution, individual observations and mean interval."""
+    cloud = view in ("raincloud","violin")
+    if cloud and len(values)>=5:
+        y = np.linspace(min(values),max(values),160)
+        density = stats.gaussian_kde(values)(y)
+        width = density/density.max()*(.32 if view=="raincloud" else .33)
+        ax.fill_betweenx(y,x-width,x if view=="raincloud" else x+width,
+                         facecolor=color+"30",edgecolor=color,linewidth=.8,zorder=1)
+    if view in ("box","raincloud"):
+        edge = dict(color=color,linewidth=.85)
+        ax.boxplot([values],positions=[x-.07 if view=="raincloud" else x-.16],
+                   widths=.12 if view=="raincloud" else .26,manage_ticks=False,
+                   patch_artist=True,showfliers=False,
+                   boxprops=dict(facecolor="white",edgecolor=color,linewidth=.95),
+                   medianprops=dict(color="#161C20",linewidth=1.2),
+                   whiskerprops=edge,capprops=edge,zorder=2)
+    n = len(values)
+    if view in ("raincloud","box"):
+        offsets = np.linspace(.19,.40,n)
+    else:
+        offsets = np.r_[np.linspace(-.25,-.085,n//2),np.linspace(.085,.25,n-n//2)]
+    jitter = np.random.default_rng(x).permutation(offsets)
+    ax.scatter(x+jitter,values,s=max(4,min(17,420/len(values))),color=color,
+               alpha=.77 if len(values)<50 else .42,linewidths=.35,edgecolors="white",zorder=3)
+    return x+.09 if view in ("raincloud","box") else x
+
+
+def plot(data, result, out, ylabel, view="points", theme="color"):
     plt.rcParams.update({"font.size":8, "axes.spines.top":False, "axes.spines.right":False,
                          "pdf.fonttype":42, "svg.fonttype":"none", "axes.unicode_minus":False,
                          "font.sans-serif":["Microsoft YaHei","Noto Sans CJK SC","DejaVu Sans"],
                          "text.parse_math":False})
-    height = max(86, 36 + 7*len(result["pairs"]))
+    height = max(92, 40 + 7*len(result["pairs"]))
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(183/25.4, height/25.4), layout="constrained")
-    colors = ["#0072B2","#D55E00","#008365","#995486","#866800","#48556C"]
+    colors = THEMES[theme]
+    for axis in (ax,bx):
+        axis.tick_params(width=.7,length=3,color="#515A63")
+        axis.spines[["left","bottom"]].set_linewidth(.7)
+        axis.spines[["left","bottom"]].set_color("#515A63")
+        axis.set_axisbelow(True)
+    ax.grid(axis="y",linewidth=.45,color="#E7EBED")
+    bx.grid(axis="x",linewidth=.45,color="#E7EBED")
     for i, (g, values) in enumerate(zip(result["groups"], data.values())):
-        offsets = np.random.default_rng(i).permutation(np.linspace(-.19,.19,len(values)))
-        ax.scatter(i+offsets, values, s=16, color=colors[i], alpha=.68, edgecolors="none")
-        ax.errorbar(i,g["mean"],yerr=[[g["mean"]-g["low"]],[g["high"]-g["mean"]]],
-                    fmt="D", color="#192931", mfc="white", ms=5, capsize=4, lw=1.4)
+        center = distribution(ax,i,values,colors[i],view)
+        ax.errorbar(center,g["mean"],yerr=[[g["mean"]-g["low"]],[g["high"]-g["mean"]]],
+                    fmt="D", color="#192931", mfc="white", ms=4, capsize=2.7, lw=1.1,zorder=5)
     ax.set_xticks(range(len(data)), [f"{g['group']}\n(n={g['n']})" for g in result["groups"]],
                   rotation=30 if max(map(len,data)) > 8 or len(data)>4 else 0)
     ax.set_xlim(-.5,len(data)-.5)
     ax.set_ylabel(ylabel)
-    ax.set_title("A   Observations and mean (95% t CI)", loc="left", fontsize=9)
+    ax.set_title("A    "+VIEWS[view]+"   /   Mean (95% t CI)", loc="left", fontsize=9,weight="bold",pad=10)
     ax.set_xlabel(f"{result['test']}    F({result['df1']}, {result['df2']:.4g}) = "
                   f"{result['F']:.3g}    p = {result['p']:.3g}")
     bx.axvline(0, color="#8A969E", lw=.9, ls="--")
     labels = []
     for i, pair in enumerate(result["pairs"]):
         labels.append(f"{pair['left']} - {pair['right']}")
-        bx.plot([pair["low"], pair["high"]], [i,i], lw=1.6, color="#007966")
-        bx.plot(pair["difference"], i, "o", color="#004C44", ms=5)
+        accent = colors[2]
+        bx.plot([pair["low"], pair["high"]], [i,i], lw=1.5, color=accent)
+        bx.plot(pair["difference"], i, "o", color=accent, mec="white", mew=.6, ms=6)
     bx.set_yticks(range(len(labels)), labels)
     bx.set_ylim(len(labels)-.5, -.5)
-    bx.set_title("B   Mean differences (95% CI)", loc="left", fontsize=9)
+    bx.set_title("B    Mean differences (95% CI)", loc="left", fontsize=9,weight="bold",pad=10)
     bx.set_xlabel(result["posthoc"]+"   /   all pairs")
     for ext in ("png","pdf","svg"):
         fig.savefig(out/("groups."+ext), dpi=300)
@@ -102,16 +145,22 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--equal-var", action="store_true", help="Assume a shared population variance")
     ap.add_argument("--ylabel", default="Response")
+    ap.add_argument("--view",choices=VIEWS,default="points")
+    ap.add_argument("--theme",choices=THEMES,default="color")
     args = ap.parse_args()
     raw = args.csv.read_bytes()
     data = read(raw)
     result = analyze(data,args.equal_var)
     result["input_sha256"] = hashlib.sha256(raw).hexdigest()
     result["ylabel"] = args.ylabel
+    result.update(view=args.view,theme=args.theme)
+    if args.view in ("raincloud","violin"):
+        result["density"] = "Scott bandwidth, clipped to observed range, normalized by group"
+        result["density_omitted"] = [name for name,v in data.items() if len(v)<5]
     receipt = json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False)
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out/"stats.json").write_text(receipt,encoding="utf8")
-    plot(data,result,args.out,args.ylabel)
+    plot(data,result,args.out,args.ylabel,args.view,args.theme)
 
 
 if __name__ == "__main__":

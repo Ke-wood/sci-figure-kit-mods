@@ -11,10 +11,12 @@
 ```sh
 python templates/group_effects.py examples/groups.csv welch
 python templates/group_effects.py examples/groups.csv pooled --equal-var
+python templates/group_effects.py examples/distributions.csv rain --view raincloud --theme muted
 python templates/paired_effect.py examples/pairs.csv paired
 ```
 
 - [独立组样图](examples/groups.png) 左侧展示原始点和各组均值的 95% t CI，右侧为后组减前组的多重比较区间。严格使用 group,value 两列，按首次出现排序。每组至少两个独立单位且方差为正，技术重复先按实验单位汇总。每页支持 2 至 6 组。用 --ylabel 指定测量名称和单位。
+- --view 可选 points、[box](examples/box.png)、[violin](examples/violin.png)、[raincloud](examples/raincloud.png)。--theme 可选 color、muted、mono。空心菱形为均值。箱体为四分位区间，中线为中位数，须线到 1.5 倍 IQR 范围内最远观测。散点包含离群点。小提琴和雨云的核密度按组归一化，用 Scott 带宽并限于实测范围。工作台和脚本对 n < 5 的组都省略密度，仅作展示上的保守选择。样本量仍以 n 标注为准。
 - 默认 Welch’s ANOVA 与 Games–Howell。预先有共同方差假设时使用 --equal-var 调用 One-way ANOVA 与 Tukey HSD，样本数不等时使用 Tukey–Kramer。需评估独立性、分布和异常值，小样本时解释区间需谨慎。所有组对均输出，stats.json 中 p_adjusted 已计入同族比较。
 - [配对样图](examples/paired.png) 要求 id,before,after，独立实验单位各占一行。差值为 after 减 before，双侧 Paired t-test 假定差值近似正态。相同数值的点横向分开。不可把重复测量的多时间点拆成多次未校正检验。
 
