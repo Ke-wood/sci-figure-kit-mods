@@ -28,6 +28,12 @@ def check(root):
         with patch.dict(module["plot"].__globals__, analyze=lambda *_: sys.exit("unexpected test")):
             fig = module["plot"](raw, stats, None, "Value", view, theme)
         assert len(fig.axes)==2
+        assert any(line.get_gid()=="ci-horizontal-0" for line in fig.axes[1].lines)
+        module["plt"].close(fig)
+        fig = module["plot"](raw,stats,None,"Value",view,theme,{next(iter(raw)):"#81007A"})
+        from matplotlib.colors import to_hex
+        assert any(len(c.get_facecolors()) and to_hex(c.get_facecolors()[0])=="#81007a"
+                   for c in fig.axes[0].collections)
         module["plt"].close(fig)
         svg = (out/"groups.svg").read_text("utf8")
         assert "95% t CI" in svg and "Games-Howell" in svg and "(n=5)" in svg

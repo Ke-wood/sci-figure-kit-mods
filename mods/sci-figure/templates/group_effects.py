@@ -97,7 +97,7 @@ def distribution(ax, x, values, color, view):
     return x+.09 if view in ("raincloud","box") else x
 
 
-def plot(data, result, out, ylabel, view="points", theme="color"):
+def plot(data, result, out, ylabel, view="points", theme="color", group_colors=None):
     """Render saved estimates. With out=None the caller owns the live figure."""
     plt.rcParams.update({"font.size":8, "axes.spines.top":False, "axes.spines.right":False,
                          "pdf.fonttype":42, "svg.fonttype":"none", "axes.unicode_minus":False,
@@ -114,7 +114,8 @@ def plot(data, result, out, ylabel, view="points", theme="color"):
     ax.grid(axis="y",linewidth=.45,color="#E7EBED")
     bx.grid(axis="x",linewidth=.45,color="#E7EBED")
     for i, (g, values) in enumerate(zip(result["groups"], data.values())):
-        center = distribution(ax,i,values,colors[i],view)
+        color = (group_colors or {}).get(g["group"],colors[i])
+        center = distribution(ax,i,values,color,view)
         ax.errorbar(center,g["mean"],yerr=[[g["mean"]-g["low"]],[g["high"]-g["mean"]]],
                     fmt="D", color="#192931", mfc="white", ms=4, capsize=2.7, lw=1.1,zorder=5)
     ax.set_xticks(range(len(data)), [f"{g['group']}\n(n={g['n']})" for g in result["groups"]],
@@ -129,7 +130,7 @@ def plot(data, result, out, ylabel, view="points", theme="color"):
     for i, pair in enumerate(result["pairs"]):
         labels.append(f"{pair['left']} - {pair['right']}")
         accent = colors[2]
-        bx.plot([pair["low"], pair["high"]], [i,i], lw=1.5, color=accent)
+        bx.plot([pair["low"], pair["high"]], [i,i], lw=1.5, color=accent, gid=f"ci-horizontal-{i}")
         bx.plot(pair["difference"], i, "o", color=accent, mec="white", mew=.6, ms=6)
     bx.set_yticks(range(len(labels)), labels)
     bx.set_ylim(len(labels)-.5, -.5)

@@ -46,12 +46,12 @@ def render(rows, out, reference=None):
         ax.axvline(reference,color="#87959F",lw=.9,ls="--")
     for i, (_,point,lo,hi,_) in enumerate(rows):
         if math.isfinite(hi):
-            ax.plot([lo,hi],[i,i],lw=1.6,color="#137E78")
+            ax.plot([lo,hi],[i,i],lw=1.6,color="#137E78",gid=f"ci-horizontal-{i}")
         else:
             ax.annotate("",xy=(.99,i),xycoords=("axes fraction","data"),xytext=(lo,i),
                         textcoords="data",arrowprops=dict(arrowstyle="->",color="#137E78"))
         if math.isfinite(point):
-            ax.plot(point,i,"o",color="#064F54",ms=5)
+            ax.plot(point,i,"o",color="#064F54",ms=5,gid=f"ci-point-{i}")
         ax.text(1.04,i,f"{point:.4g}   [{lo:.4g}, {hi:.4g}]",
                 transform=ax.get_yaxis_transform(),va="center")
     ax.update_datalim([(r[2],i) for i,r in enumerate(rows)])
