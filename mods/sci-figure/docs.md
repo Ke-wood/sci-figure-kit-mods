@@ -1,5 +1,15 @@
 # sci-figure（模板库）
 
+## 差异热图和样本质量
+
+在已有表达分析上切换 `evidence_plot.plot(result, view="ma")` 查看 MA 图。纵轴保留原模型的 log2FC 与逐项 95% 区间。edgeR QL 未提供相应标准误，图脚注明原因。
+
+`expression_qc_stats.analyze(rows,samples,engine,top,direction)` 接收每行 [ID,log2FC,q,status,各样本原始值…] 及保持原顺序的 [Sample,Group,Factor]。热图按 q < 0.05、|log2FC| ≥ 1 和方向筛选非常量行，按 q 升序、|log2FC| 降序、ID 升序取前 2–150 项，按行样本标准差计算 z 分数。行列采用欧氏距离、平均连接和最优叶序。样本分组和可选批次仅作注释，不参加计算。
+
+- DESeq2 采用 log2(count / sizeFactor + 1)。直接 limma 使用已标准化 log2 输入。limma-voom 和 edgeR 以过滤后的列和乘 TMM 因子为有效文库大小 L，分别使用 log2((count+0.5)×10⁶/(L+1)) 和 log2(1+count×10⁶/L)。
+- 样本 Pearson 相关与 PCA 使用全部非常量、status 为 tested 的行，不截取差异基因。PCA 按特征中心化，不缩放标准差。样本分布展示全部 tested 行的中位数、四分位数和极值。相关和 PCA 均作探索性描述。
+- `matrix_plot.plot` 视图为 de_heat、sample_corr、distribution 和 sample_pca。可附加与样本顺序一致的 batch 标签数组。请勿把筛选后的热图组间分离解释为独立的显著性检验。
+
 ## 原始表达矩阵
 
 `templates/expression_stats.py` 的 `analyze(method, headers, rows, rscript=...)` 调用同目录的 expression.R。首列特征 ID 唯一，之后按 `Control:C1, Control:C2, Treated:T1, Treated:T2` 编写列名。组按首次出现排序，第二组相对第一组，每组至少两个独立生物学重复。无配对、批次或协变量。输入完整矩阵，勿预先按差异筛选。

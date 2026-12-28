@@ -9,7 +9,42 @@ PALETTES = {"color":("#12658A","#BC4926","#8899A3"),"muted":("#506486","#A05B53"
             "mono":("#151515","#595959","#B5B5B5")}
 
 
+def ma(ax,r,palette):
+    s = r["summary"]
+    engine = s["engine"]
+    rows = [t for t in r["items"] if t["status"]=="tested"]
+    ax.axhline(0,color="#4B6270",lw=.75)
+    for y in (-1,1):
+        ax.axhline(y,color="#8998A3",ls="--",lw=.65)
+    for direction,color,marker in (("Other",palette[2],"o"),("Down",palette[0],"v"),("Up",palette[1],"^")):
+        group = [t for t in rows if t["direction"]==direction]
+        if not group:
+            continue
+        x = np.array([t["abundance"] for t in group])
+        if engine=="DESeq2":
+            x = np.log2(1+x)
+        y = np.array([t["log2FC"] for t in group])
+        dense = len(rows)>2000
+        if not s["missing_SE"]:
+            errors = [y-np.asarray([t["lower95"] for t in group]),
+                      np.asarray([t["upper95"] for t in group])-y]
+            bars = ax.errorbar(x,y,yerr=errors,fmt="none",ecolor=color,elinewidth=.6,
+                               alpha=.15 if direction=="Other" else .55)
+            for line in bars.lines[2]:
+                line.set_rasterized(dense)
+        ax.scatter(x,y,color=color,marker=marker,s=10 if direction=="Other" else 22,alpha=.8,
+                   linewidths=.2,edgecolors="white",label=f"{direction} ({len(y)})",rasterized=dense,zorder=3)
+    ax.legend(frameon=False,loc="upper left",bbox_to_anchor=(1,1))
+    ax.set_xlabel({"DESeq2":"log2(baseMean + 1)","limma":"Mean log2 expression",
+                   "edgeR QL":"Average logCPM","limma-voom":"Mean voom logCPM"}[engine])
+    ax.set_ylabel(f"log2 fold change · {s['comparison']} vs {s['reference']}")
+    interval = "QL F test · no SE" if s["missing_SE"] else s["interval"]
+    return engine+" · MA plot",f"|log2FC| ≥ 1 · BH q < 0.05  /  {interval}"
+
+
 def volcano(ax,r,palette,view):
+    if view=="ma" and "engine" in r["summary"]:
+        return ma(ax,r,palette)
     rows = [v for v in r["items"] if v.get("status","tested")=="tested"]
     ceiling = max([2.]+[-log10(t["q"]) for t in rows if t["q"]>0])+1
     def y(t):

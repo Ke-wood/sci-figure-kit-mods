@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sci-figure",
   "name": "sci-figure",
-  "summary": "DESeq2、limma、edgeR、火山图、森林图、富集、相关矩阵、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
+  "summary": "DESeq2、limma、edgeR、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
   "type": "snippets",
   "env": null,
   "source": {
@@ -17,6 +17,12 @@
   },
   "install": {},
   "routes": [
+    {
+      "intent": "差异表达热图、样本相关性、PCA 与表达分布",
+      "backend": "snippet:templates/expression_qc_stats.py",
+      "why": "复用差异模型的归一化因子，按方向和 Top N 筛选热图，独立计算全矩阵样本质控",
+      "fallback": "核对样本顺序、归一化和有效特征数"
+    },
     {
       "intent": "两组独立样本表达矩阵差异分析与火山图",
       "backend": "snippet:templates/expression_stats.py",
@@ -89,6 +95,8 @@
   "templates": [
     "templates/expression.R",
     "templates/expression_stats.py",
+    "templates/expression_qc_stats.py",
+    "templates/matrix_plot.py",
     "templates/evidence_plot.py",
     "templates/bar-with-points.py",
     "templates/scatter-groups.py",
