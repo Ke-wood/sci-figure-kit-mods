@@ -141,7 +141,39 @@ def pca(result,x,z,rng):
         result["note"] += "存在相近特征值，相关主成分方向可能不稳定。"
 
 
-def analyze(method,headers,rows):
+def group_regions(scores,groups):
+    """Pointwise Hotelling regions conditional on the fitted PC axes."""
+    points = np.asarray(scores)[:,:2]
+    regions = []
+    for name in dict.fromkeys(groups):
+        sample = points[np.array(groups)==name]
+        n = len(sample)
+        center = sample.mean(axis=0)
+        region = dict(group=name,n=n,pc1=float(center[0]),pc2=float(center[1]),
+                      radius1=None,radius2=None,angle=None,status="n < 3")
+        if n>=3:
+            vals,vecs = np.linalg.eigh(np.cov(sample,rowvar=False,ddof=1))
+            if vals[0]<=max(vals[1]*1e-12,0.):
+                region["status"] = "Singular covariance"
+            else:
+                factor = 2*(n-1)*stats.f.ppf(.95,2,n-2)/(n*(n-2))
+                major,minor = np.sqrt(vals[::-1]*factor)
+                region.update(radius1=float(major),radius2=float(minor),
+                              angle=float(np.degrees(np.arctan2(*vecs[::-1,1]))%180),status="OK")
+        regions.append(region)
+    return regions
+
+
+def analyze(method,headers,rows,grouped=False):
+    if grouped:
+        if method not in ("cluster","pca") or len(headers)<4 or any(len(r)!=len(headers) for r in rows):
+            raise ValueError("分组矩阵需要 ID、组名及至少两个变量")
+        groups = [r[1] for r in rows]
+        if any(not isinstance(g,str) or not g.strip() or g!=g.strip() or not g.isprintable()
+               or len(g)>60 for g in groups) or not 1<=len(set(groups))<=8:
+            raise ValueError("需 1–8 个非空组，组名最长 60 字符")
+        headers = [headers[0],*headers[2:]]
+        rows = [[r[0],*r[2:]] for r in rows]
     if method not in ("pearson","spearman","cluster","pca"):
         raise ValueError("未知矩阵方法")
     n,p = len(rows),len(headers)-1
@@ -175,4 +207,13 @@ def analyze(method,headers,rows):
         cluster(result,x,z,rng)
     else:
         pca(result,x,z,rng)
+    if grouped:
+        result["sample_groups"] = groups
+        if method=="pca":
+            regions = group_regions(result["scores"],groups)
+            result["ellipses"] = regions
+            result["note"] += " 组均值 95% Hotelling 椭圆以已拟合的 PC 坐标为条件，未计入选轴不确定性。"
+            skipped = [v["group"] for v in regions if v["status"]!="OK"]
+            if skipped:
+                result["note"] += " 未绘制椭圆（n < 3 或协方差奇异） · "+"、".join(skipped)
     return result

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sci-figure",
   "name": "sci-figure",
-  "summary": "火山图、森林图、富集、相关矩阵、聚类热图、PCA、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
+  "summary": "火山图、森林图、富集、相关矩阵、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
   "type": "snippets",
   "env": null,
   "source": {

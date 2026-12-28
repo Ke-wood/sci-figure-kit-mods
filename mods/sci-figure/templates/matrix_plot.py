@@ -1,7 +1,7 @@
 """Publication views drawn solely from matrix_stats output."""
 import numpy as np
 from matplotlib import pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import LinearSegmentedColormap, to_rgba
 
 
 PALETTES = {"color":("#14648C","#BD481E"),"muted":("#4C567B","#9A5649"),
@@ -63,17 +63,39 @@ def correlate(r,theme,view,grid):
     return fig, note+"    /    * BH "+("permutation " if qkey=="q_perm" else "")+"q < 0.05"
 
 
-def clustered(r,theme,view,grid):
+def group_colors(r,theme,overrides):
+    palette = {"color":["#124666","#C3541C","#22A38C","#8B5792","#A4770C","#457FC0","#8D384E","#49624B"],
+               "muted":["#52677F","#A45950","#5A7762","#765F8F","#887044","#657E9E","#895261","#546069"],
+               "mono":["#202020","#888888","#4A4A4A","#ABABAB","#676767","#393939","#BABABA","#777777"]}[theme]
+    return {name:overrides.get(name,palette[i]) for i,name in enumerate(dict.fromkeys(r.get("sample_groups",[])))}
+
+
+def clustered(r,theme,view,grid,overrides):
     a,b = r["row_order"],r["col_order"]
     rows = [r["ids"][i] for i in a]
     labels = [r["variables"][i] for i in b]
     z = np.array(r["z"])[np.ix_(a,b)]
     fig = plt.figure(figsize=(min(12,6+.32*len(b)),min(11,4+.21*len(a))),layout="constrained")
-    gs = fig.add_gridspec(2,3,width_ratios=[1,6,.16],height_ratios=[1,5])
-    ax = fig.add_subplot(gs[1,1])
-    heat(fig,ax,z,labels,rows,theme,"Column z",max(1.,np.abs(z).max()),grid,fig.add_subplot(gs[1,2]))
-    col = fig.add_subplot(gs[0,1])
+    colors = group_colors(r,theme,overrides)
+    widths = [1,.18,6,.16] if colors else [1,6,.16]
+    gs = fig.add_gridspec(2,len(widths),width_ratios=widths,height_ratios=[1,5])
+    ax = fig.add_subplot(gs[1,-2])
+    heat(fig,ax,z,labels,rows,theme,"Column z",max(1.,np.abs(z).max()),grid,fig.add_subplot(gs[1,-1]))
+    col = fig.add_subplot(gs[0,-2])
     row = fig.add_subplot(gs[1,0])
+    if colors:
+        from matplotlib.colors import ListedColormap
+        from matplotlib.patches import Patch
+        fig.group_palette = colors
+        ax.set_xticks(np.arange(len(labels)),labels,rotation=65,ha="right",rotation_mode="anchor")
+        strip = fig.add_subplot(gs[1,1])
+        codes = [list(colors).index(r["sample_groups"][i]) for i in a]
+        strip.imshow(np.array(codes)[:,None],aspect="auto",interpolation="nearest",
+                     cmap=ListedColormap(list(colors.values())),vmin=-.5,vmax=len(colors)-.5)
+        strip.set(xticks=[],yticks=[])
+        strip.set_axis_off()
+        fig.legend(handles=[Patch(color=color,label=label) for label,color in colors.items()],
+                   loc="outside right center",frameon=False,title="Group",handlelength=.9)
     # Explicit limits give the tree and the heatmap identical leaf coordinates.
     for axis,key in ((col,"col"),(row,"row")):
         tree = np.array(r[key+"_linkage"])
@@ -106,7 +128,39 @@ def clustered(r,theme,view,grid):
     return fig,note
 
 
-def principal(r,theme,view,grid):
+def arrows(ax,r,points):
+    directions = np.asarray(r["loadings"])[:,:2]
+    # A common multiplier preserves relative lengths and angles in score space.
+    norms = np.linalg.norm(directions,axis=1)
+    scale = np.max(np.linalg.norm(points,axis=1))*.73/norms.max()
+    indices = np.argsort(-norms,kind="stable")[:10]
+    endpoints = directions*scale
+    ax.update_datalim(endpoints)
+    ax.autoscale_view()
+    placed = []
+    span = max(np.ptp(points,axis=0).max(),np.abs(endpoints).max())
+    for i in indices:
+        x,y = endpoints[i]
+        if norms[i]<1e-10:
+            continue
+        ax.annotate("",(x,y),(0,0),arrowprops=dict(arrowstyle="-|>",lw=1,color="#31404C",
+                                                     shrinkA=0,shrinkB=0),zorder=4)
+        tx,ty = x*1.08,y*1.08
+        side = 1 if x>=0 else -1
+        while (any(abs(tx-a)<span*.18 and abs(ty-b)<span*.07 for a,b in placed)
+               or any(-.025*span<(a-tx)*side<.14*span and abs(ty-b)<span*.045 for a,b in points)):
+            ty += span*.075*(1 if y>=0 else -1)
+        placed.append((tx,ty))
+        ax.annotate(r["variables"][i],(x,y),xytext=(tx,ty),fontsize=7,weight="bold",
+                    ha="left" if side>0 else "right",va="center",color="#213847",
+                    arrowprops=dict(arrowstyle="-",lw=.4,color="#687980"),zorder=5)
+    if placed:
+        ax.update_datalim(np.asarray(placed))
+        ax.autoscale_view()
+    return f"Unit directions × {scale:.2f}"+(" · top 10 projected lengths" if len(norms)>10 else "")
+
+
+def principal(r,theme,view,grid,overrides):
     names = r["variables"]
     pct = 100*np.array(r["variance_ratio"])
     c,d = PALETTES[theme]
@@ -140,8 +194,28 @@ def principal(r,theme,view,grid):
         x,y = np.array(r["scores"])[:,:2].T
         ax.axhline(0,lw=.7,color="#8D989F")
         ax.axvline(0,lw=.7,color="#8D989F")
-        ax.scatter(x,y,s=32,color=c,edgecolor="white",lw=.55,alpha=.86,zorder=3)
-        if len(x)<=18:
+        colors = group_colors(r,theme,overrides)
+        ellipse = bool(colors) and view in ("scores","original")
+        if colors:
+            from matplotlib.patches import Ellipse
+            fig.group_palette = colors
+            for i,(name,color) in enumerate(colors.items()):
+                mask = np.asarray(r["sample_groups"])==name
+                points = ax.scatter(x[mask],y[mask],s=32,color=color,edgecolor="white",lw=.55,alpha=.9,
+                                    marker="os^DvhP<"[i],zorder=3,label=f"{name} (n={sum(mask)})")
+                points.group_name = name
+            if ellipse:
+                for area in r["ellipses"]:
+                    if area["status"]!="OK":
+                        continue
+                    color = colors[area["group"]]
+                    ax.add_patch(Ellipse((area["pc1"],area["pc2"]),2*area["radius1"],2*area["radius2"],
+                                         angle=area["angle"],edgecolor=color,facecolor=to_rgba(color,.08),lw=1.3))
+                    ax.plot(area["pc1"],area["pc2"],"+",color=color,ms=8,mew=1.4,zorder=4)
+            ax.legend(loc="upper left",bbox_to_anchor=(1,1),frameon=False)
+        else:
+            ax.scatter(x,y,s=32,color=c,edgecolor="white",lw=.55,alpha=.86,zorder=3)
+        if len(x)<=18 and view!="biplot" and not colors:
             for a,b,label in zip(x,y,r["ids"]):
                 ax.annotate(label,(a,b),xytext=(4,4),textcoords="offset points",fontsize=7)
         ax.set_xlabel(f"PC1 ({pct[0]:.1f}%)")
@@ -149,18 +223,24 @@ def principal(r,theme,view,grid):
         ax.margins(.16)
         ax.set_aspect("equal",adjustable="datalim")
         note = "Standardized scores  /  variance CI in Scree plot"
+        if view=="biplot":
+            note = arrows(ax,r,np.column_stack([x,y]))
+        elif ellipse:
+            shown = sum(g["status"]=="OK" for g in r["ellipses"])
+            note = f"95% group mean regions · {shown}/{len(colors)}  /  fitted axes"
     return fig,note
 
 
-def plot(result,theme="color",view="original",grid=True):
+def plot(result,theme="color",view="original",grid=True,colors=None):
     method = result["method"]
     title = {"pearson":"Pearson correlation","spearman":"Spearman rank correlation",
              "cluster":"Hierarchical clustering","pca":"Principal component analysis"}[method]
     if method=="pca":
-        title = "PCA · "+{"loadings":"Loadings","scree":"Explained variance"}.get(view,"Sample scores")
+        title = "PCA · "+{"loadings":"Loadings","scree":"Explained variance","biplot":"Biplot"}.get(view,"Sample scores")
     draw = {"pca":principal,"cluster":clustered}.get(method,correlate)
     with plt.rc_context({"text.parse_math":False,"font.size":8,"font.sans-serif":["Microsoft YaHei","DejaVu Sans"]}):
-        fig,note = draw(result,theme,view,grid)
+        args = [colors or {}] if method in ("cluster","pca") else []
+        fig,note = draw(result,theme,view,grid,*args)
         fig.suptitle(title,x=.02,ha="left",fontsize=11,weight="bold",color="#1E3340")
         fig.supxlabel(f"n = {result['n']}    /    {note}",x=.02,ha="left",fontsize=7.5,color="#435666")
         return fig

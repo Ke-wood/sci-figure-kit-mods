@@ -25,7 +25,10 @@ plot(result, view="scree").savefig("scree.pdf")
 
 - pearson 与 spearman 计算所有唯一变量对，双侧检验。p、q 分别是原始检验和 Benjamini–Hochberg 校正。Pearson 使用 Fisher z 逐对区间。Spearman 采用平均秩，每次按整行重采样并重新排名，百分位区间不作同时校正。少于 500 行时优先用 9999 次随机置换的 p_perm、q_perm，统计绝对相关不小于原值的次数，加一校正。星号以该列 q_perm 为准。其余情况 Spearman 使用渐近检验。完美相关可能产生退化区间。
 - cluster 按列使用样本标准差做 z 标准化，两轴欧氏距离、平均连接、最优叶序。变量树用整行重采样后相同叶集的复现比例，根不计入，不解释为置信水平。结果保存两棵树和从零开始的排列索引。
-- pca 对相同标准化矩阵做薄 SVD。方向绝对值最大项取正，scores 为投影，loadings 为单位方向。view 可用 scores、loadings、scree。碎石图显示按降序排列的解释方差比例和逐项百分位区间，不对单个观测画误差线。
+- pca 对相同标准化矩阵做薄 SVD。方向绝对值最大项取正，scores 为投影，loadings 为单位方向。view 可用 scores、score_points、biplot、loadings、scree。碎石图显示按降序排列的解释方差比例和逐项百分位区间，不对单个观测画误差线。
+- PCA 和 cluster 可传 `analyze(method, headers, rows, grouped=True)`。首两列为样本 ID 和组名，后续为 2–24 个变量。组别仅用于展示，按首次出现顺序分配颜色，热图注释随样本重排。支持 1–8 组，`plot(result, colors={"Control":"#124666"})` 可指定组色。
+- 分组 scores 图的加号为组均值。将已拟合的 PC1、PC2 视为固定坐标，在独立、组内近似二元正态的前提下画逐组 Hotelling 95% 均值置信椭圆。半轴为样本协方差特征值乘 2(n−1)F₀.₉₅(2,n−2)/(n(n−2)) 后开平方。未计入主轴估计误差，不表示个体覆盖范围，不能据重叠判断组间显著性。少于 3 个样本或协方差奇异时仅保留散点，原因见 ellipses。score_points 可隐藏椭圆。
+- Biplot 保留原始得分，单位方向在前两轴的投影按同一倍率放大，倍率见图脚。最多画投影长度最大的 10 个非零方向。全部系数见 loadings。
 - 重采样 1000 次，种子 27319。PCA 和聚类在每次重采样重新标准化。遇常量跳过该次，Spearman 按变量对记录有效次数。有效率不足 90% 不报告相应区间或支持率。小样本、强并列和近重特征值应谨慎解释。
 
 ## 独立设计分析和区间图
