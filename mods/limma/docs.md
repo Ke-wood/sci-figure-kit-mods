@@ -3,6 +3,10 @@
 线性模型差异表达。微阵列与 RNA-seq 都能用：RNA-seq 走 `voom`，
 芯片走 `lmFit` 直接吃 log 表达。
 
+## 工作台入口
+
+从 Counts 表选择 limma-voom（依赖 edgeR），从 LogExpression 表选择 limma · eBayes。对应实现见 [sci-figure 的表达矩阵模板](../sci-figure/docs.md)。工作台当前支持两组独立样本，下面的其他设计通过 R 脚本使用。
+
 ## 什么时候用它
 
 - 数据是**芯片**（已归一化 log 表达）或需要**自定义对比**（多组、配对、协变量）；

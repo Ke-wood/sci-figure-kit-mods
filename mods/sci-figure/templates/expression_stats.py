@@ -1,0 +1,74 @@
+"""Two independent groups. Preserve engine-adjusted p values and feature order."""
+import csv
+import math
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+ENGINES = {"deseq2":"DESeq2", "edger":"edgeR QL", "limma":"limma-voom", "limma_log":"limma"}
+
+
+def analyze(method,headers,rows,*,rscript=None,env=None):
+    engine = ENGINES[method]
+    pairs = [h.split(":") for h in headers[1:]]
+    if any(len(p)!=2 or any(not v.strip() or v.strip()!=v for v in p) for p in pairs):
+        raise ValueError("样本列名使用 组名:样本ID")
+    groups = [p[0] for p in pairs]
+    names = list(dict.fromkeys(groups))
+    if len(names)!=2 or min(groups.count(g) for g in names)<2:
+        raise ValueError("只支持两组，每组至少两个独立生物学重复")
+    if len({p[1] for p in pairs})!=len(groups):
+        raise ValueError("样本 ID 必须全表唯一")
+    if not rows or len({r[0] for r in rows if r and r[0].strip()})!=len(rows):
+        raise ValueError("特征 ID 须非空且唯一")
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        totals = [0]*len(groups)
+        with (root/"counts.csv").open("w",newline="") as f:
+            writer = csv.writer(f)
+            for i,row in enumerate(rows,1):
+                if len(row)!=len(headers):
+                    raise ValueError("矩阵列数不符")
+                values = list(map(float,row[1:]))
+                if not all(math.isfinite(x) and abs(x)<=1e9 for x in values):
+                    raise ValueError(f"第 {i} 行数值无效")
+                if method!="limma_log":
+                    if any(x<0 or not x.is_integer() for x in values):
+                        raise ValueError(f"第 {i} 行需要原始非负整数 counts")
+                    values = list(map(int,values))
+                totals = [a+b for a,b in zip(totals,values)]
+                writer.writerow(values)
+        if method!="limma_log" and min(totals)==0:
+            raise ValueError("存在总计数为零的样本")
+        cmd = [rscript or os.getenv("STUDIO_RSCRIPT","Rscript"),"--vanilla",
+               str(Path(__file__).resolve().with_name("expression.R")),method,
+               "".join(str(names.index(g)) for g in groups)]
+        run = subprocess.run(cmd,cwd=root,env=env,timeout=200,capture_output=True)
+        if run.returncode:
+            raise ValueError(engine+" 失败，请检查 R 包及输入。"+run.stderr.decode("utf8","replace")[-700:])
+        version,packages,*factors = (root/"versions.txt").read_text().splitlines()
+        items = []
+        with (root/"features.csv").open(newline="") as f:
+            for source,record in zip(rows,csv.DictReader(f),strict=True):
+                status = record.pop("status")
+                vals = {k:float(v) if v else None for k,v in record.items()}
+                direction = "Excluded"
+                if status=="tested":
+                    fc = vals["log2FC"]
+                    direction = ("Up" if fc>0 else "Down") if vals["q"]<.05 and abs(fc)>=1 else "Other"
+                items.append(dict(label=source[0],**vals,direction=direction,status=status))
+    tested = [v for v in items if v["status"]=="tested"]
+    if not tested:
+        raise ValueError("无有效校正 p 值，请检查表达量与样本设计")
+    interval = {"deseq2":"Wald 95% CI","edger":"QL F test，无直接 SE，不绘制区间"}.get(method,"moderated t 95% CI")
+    summary = dict(engine=engine,reference=names[0],comparison=names[1],total=len(items),
+                   tested=len(tested),excluded=len(items)-len(tested),
+                   up=sum(v["direction"]=="Up" for v in tested),down=sum(v["direction"]=="Down" for v in tested),
+                   missing_SE=sum(v["SE"] is None for v in tested),zero_q=sum(v["q"]==0 for v in tested),
+                   interval=interval,R=version,packages=packages,
+                   normalization={"deseq2":"median ratio","limma_log":"pre-normalized log2"}.get(method,"TMM"),
+                   warnings=run.stderr.decode("utf8","replace").strip()[-1000:])
+    note = f"{engine} · {names[1]} vs {names[0]} · {interval}。BH q < 0.05 且 |log2FC| ≥ 1。排除 {summary['excluded']} 行，见 status。"
+    return dict(method="volcano",items=items,summary=summary,note=note,
+                samples=[[s,g,float(v)] for (g,s),v in zip(pairs,factors,strict=True)])

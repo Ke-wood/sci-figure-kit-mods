@@ -1,5 +1,16 @@
 # sci-figure（模板库）
 
+## 原始表达矩阵
+
+`templates/expression_stats.py` 的 `analyze(method, headers, rows, rscript=...)` 调用同目录的 expression.R。首列特征 ID 唯一，之后按 `Control:C1, Control:C2, Treated:T1, Treated:T2` 编写列名。组按首次出现排序，第二组相对第一组，每组至少两个独立生物学重复。无配对、批次或协变量。输入完整矩阵，勿预先按差异筛选。
+
+- `deseq2` 使用原始非负整数 counts，median ratio 归一化，Wald 检验和逐项正态区间。保留 DESeq2 的 Cook 距离检查与独立过滤（alpha 0.05），禁用异常值自动替换。abundance 为 baseMean，statistic 为 Wald 统计量。
+- `limma` 与 `edger` 均对原始 counts 使用 filterByExpr 和 TMM。前者用 voom、lmFit、eBayes 和后验方差的 moderated t 区间，后者用 estimateDisp、glmQLFit、glmQLFTest。abundance 分别为平均 logCPM 和 edgeR logCPM，statistic 为 t 或 F。QL F 检验未直接返回系数 SE，因此区间留空。
+- `limma_log` 仅接收已标准化的 log2 表达值，直接 lmFit 和 eBayes。abundance 是输入行均值。无需再取对数。
+- 输出全部行。status 为 tested 的行进入火山图，按模型给出的 BH q < 0.05 且 |log2FC| ≥ 1 标色。all_zero、low_expression、independent_filter、not_tested 分别表示全零、低表达、独立过滤或未获得有效检验。未在绘图时重新校正。Samples 中记录 size factor、TMM 缩放因子或已归一化输入的 1。
+
+使用 R 4.6.1、Bioconductor 3.23 的 DESeq2 1.52.0、edgeR 4.10.7、limma 3.68.5 验证。独立运行时令 STUDIO_RSCRIPT 指向 Rscript，R_LIBS 指向本地包目录。可用 `BiocManager::install(c("DESeq2","edgeR","limma"), update=FALSE, ask=FALSE)` 准备环境。用科学 Python 执行 scripts/check_expression.py 进行回归。绘图调用 evidence_plot.py 的 plot(result)。超过 2000 个有效特征时将密集点和区间栅格化，保留矢量文字与坐标轴。
+
 ## 独立汇总表分析
 
 科学 Python 在 templates 下调用 evidence_stats.analyze(method, headers, rows)，把返回值传给 evidence_plot.plot(result, theme="color", view="original")。只需 NumPy、SciPy 和 Matplotlib。名称列唯一。

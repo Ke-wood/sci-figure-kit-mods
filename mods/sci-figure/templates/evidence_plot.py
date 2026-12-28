@@ -10,7 +10,7 @@ PALETTES = {"color":("#12658A","#BC4926","#8899A3"),"muted":("#506486","#A05B53"
 
 
 def volcano(ax,r,palette,view):
-    rows = r["items"]
+    rows = [v for v in r["items"] if v.get("status","tested")=="tested"]
     ceiling = max([2.]+[-log10(t["q"]) for t in rows if t["q"]>0])+1
     def y(t):
         return -log10(t["q"]) if t["q"] else ceiling
@@ -47,6 +47,16 @@ def volcano(ax,r,palette,view):
         note += f"  /  no SE: {r['summary']['missing_SE']}"
     if r["summary"]["zero_q"]:
         note += f"  /  q=0 at {ceiling:.2g}"
+    if len(rows)>2000:
+        for collection in ax.collections:
+            collection.set_rasterized(True)
+    if "engine" in r["summary"]:
+        s = r["summary"]
+        ax.set_xlabel(f"log2 fold change  ·  {s['comparison']} vs {s['reference']}")
+        note = "|log2FC| ≥ 1 · BH q < 0.05  /  " + ("QL F test · no SE" if s["missing_SE"] else s["interval"])
+        if s["zero_q"]:
+            note += f"  /  q=0 at {ceiling:.2g}"
+        return s["engine"]+" · Volcano plot",note
     return "Volcano plot",note
 
 
