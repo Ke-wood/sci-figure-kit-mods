@@ -30,8 +30,51 @@ def model(headers,design):
         return " + ".join((g if abs(v)==1 else f"{abs(v):.5g}×{g}")
                           for g,v in zip(names,contrast) if sign*v>0)
     matrix = [[int(g==level) for level in names] for g in groups]
-    return [(g,s) for s,g in pairs],[side(-1),side(1)],dict(columns=["Group · "+n for n in names],
-                                      matrix=matrix,contrast=contrast,groups=names)
+    spec = dict(columns=["Group · "+n for n in names],matrix=matrix,contrast=contrast,groups=names)
+    if design.get("adjust"):
+        adjust_model(spec,design["adjust"],groups)
+    return [(g,s) for s,g in pairs],[side(-1),side(1)],spec
+
+
+def adjust_model(spec,adjust,groups):
+    import numpy as np
+    n = len(groups)
+    matrix = spec["matrix"]
+    spec.update(adjust=adjust,encoding={})
+    for key,values in adjust.items():
+        if len(values)!=n or any(not str(v).strip() for v in values):
+            raise ValueError(f"{key} 存在缺失值")
+        if key in ("Subject","Batch"):
+            levels = list(dict.fromkeys(values))
+            if len(levels)<2:
+                raise ValueError(key+" 至少需要两个水平")
+            if key=="Subject":
+                for subject in levels:
+                    cells = [g for s,g in zip(values,groups) if s==subject]
+                    if sorted(cells)!=sorted(spec["groups"]):
+                        raise ValueError("完整配对要求每个 Subject 在每组恰有一个样本")
+            spec["encoding"][key] = {"reference":levels[0]}
+            for level in levels[1:]:
+                spec["columns"].append(key+" · "+level)
+                for row,v in zip(matrix,values):
+                    row.append(int(v==level))
+        else:
+            x = np.asarray(values,float)
+            if not np.isfinite(x).all() or np.max(np.abs(x))>1e100:
+                raise ValueError(key+" 需要完整有限数值")
+            mean,sd = float(x.mean()),float(x.std(ddof=1))
+            if not sd>0:
+                raise ValueError(key+" 为常量，无法估计协变量")
+            spec["columns"].append("z · "+key)
+            spec["encoding"][key] = dict(mean=mean,sd=sd)
+            for row,v in zip(matrix,(x-mean)/sd):
+                row.append(float(v))
+    p = len(spec["columns"])
+    if p>=n:
+        raise ValueError("剩余自由度不足，请减少控制项")
+    if np.linalg.matrix_rank(matrix)!=p or np.linalg.cond(matrix)>1e8:
+        raise ValueError("设计矩阵秩不足或严重共线，请检查组别、批次、配对和协变量")
+    spec["contrast"].extend([0.]*(p-len(spec["contrast"])))
 
 
 def analyze(method,headers,rows,*,rscript=None,env=None,design=None):
@@ -108,5 +151,8 @@ def analyze(method,headers,rows,*,rscript=None,env=None,design=None):
         summary.update(groups=len(spec["groups"]),residual_df=len(pairs)-len(spec["columns"]),
                        adjustment="BH within contrast")
         note += " 校正范围为当前 Contrast 的完整检验族。"
+        if spec.get("adjust"):
+            summary["adjusted_for"] = " + ".join(spec["adjust"])
+            note += " 固定效应控制 "+summary["adjusted_for"]+"。"
     return dict(method="volcano",items=items,summary=summary,note=note,**extra,
                 samples=[[s,g,float(v)] for (g,s),v in zip(pairs,factors,strict=True)])

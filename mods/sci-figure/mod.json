@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sci-figure",
   "name": "sci-figure",
-  "summary": "DESeq2、limma、edgeR 多组 Contrast、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
+  "summary": "DESeq2、limma、edgeR 多组 Contrast、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
   "type": "snippets",
   "env": null,
   "source": {
@@ -24,7 +24,7 @@
       "fallback": "核对样本顺序、归一化和有效特征数"
     },
     {
-      "intent": "独立样本表与多组 Contrast 差异分析、火山图",
+      "intent": "样本表、多组 Contrast、配对与协变量调整的差异分析和火山图",
       "backend": "snippet:templates/expression_stats.py",
       "why": "调用本机 R 的 DESeq2、edgeR QL、limma-voom 或 limma，保留过滤状态和包版本",
       "fallback": "检查 Bioconductor 环境与原始数据类型"

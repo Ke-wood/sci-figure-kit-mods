@@ -16,6 +16,14 @@
 
 每次分析生成一个命名对比，全组共同拟合，权重为零的组仍进入模型。Control 为 −1，Low 和 High 各为 0.5 表示两个处理组的平均对数表达与对照的差。权重不会自动缩放。DESeq2 和 edgeR 使用数值对比，limma 通过 contrastAsCoef 直接拟合对比系数，以保留观测权重下的标准误。结果 model 记录设计矩阵与实际权重。BH 校正在每个 Contrast 内进行，不涵盖多次对比。
 
+### 设计调整
+
+可在 design 字典的 adjust 中提供按样本对齐的列。Subject、Batch 是分类控制项，首次出现的水平作参考。每个 Subject 在每组恰有一个观测。其他列按连续协变量处理，使用样本均值和样本标准差转为 z 值。设计矩阵包括组别指示列、控制项虚拟变量和标准化的数值列，控制项 Contrast 权重为零。检测缺失、混杂、共线及剩余自由度。控制项均为加性固定效应，不能替代随机效应、交互模型或缺失配对分析。
+
+limma-voom 和 edgeR 在多组模式按 Group 做 filterByExpr，联合设计用于后续估计和检验。DESeq2 用完整设计矩阵估计离散度及效应。模型只读取数值设计，原始字段名和水平名不参与 R 代码构造。返回 model.adjust、model.encoding 与实际模型矩阵以便复核。表达质控和 PCA 始终显示未扣除控制项的归一化表达值。
+
+执行 scripts/check_multigroup.py 与 scripts/check_adjusted.py 可验证正反向对比、独立 OLS 对照及错误设计。
+
 ## 原始表达矩阵
 
 `templates/expression_stats.py` 的 `analyze(method, headers, rows, rscript=...)` 调用同目录的 expression.R。首列特征 ID 唯一，之后按 `Control:C1, Control:C2, Treated:T1, Treated:T2` 编写列名。组按首次出现排序，第二组相对第一组，每组至少两个独立生物学重复。此简化入口无配对、批次或协变量。输入完整矩阵，勿预先按差异筛选。

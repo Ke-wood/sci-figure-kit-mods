@@ -46,7 +46,7 @@ if (engine=="deseq2") {
     if (engine!="limma_log") {
         suppressPackageStartupMessages(library(edgeR))
         y <- DGEList(counts=x,group=g)
-        keep <- filterByExpr(y,design=design)
+        keep <- if(custom) filterByExpr(y,group=g) else filterByExpr(y,design=design)
         if(sum(keep)<2) stop("Too few features after filterByExpr")
         y <- normLibSizes(y[keep,,keep.lib.sizes=FALSE])
         factors <- y$samples$norm.factors

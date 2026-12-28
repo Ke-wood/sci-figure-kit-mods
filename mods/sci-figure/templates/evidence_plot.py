@@ -199,6 +199,8 @@ def plot(result,theme="color",view="original",grid=True):
             title = result["summary"].get("library","GMT")+" · "+title
             if method=="ora":
                 note = result["summary"]["direction"]+"  /  "+note
+        if result.get("model",{}).get("adjust"):
+            title += " · adjusted"
         fig.suptitle(title,x=.02,ha="left",fontsize=11,weight="bold",color="#193749")
         fig.supxlabel(note,x=.02,ha="left",fontsize=7.5,color="#405568")
         return fig
