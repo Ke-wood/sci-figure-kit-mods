@@ -10,9 +10,15 @@
 - 样本 Pearson 相关与 PCA 使用全部非常量、status 为 tested 的行，不截取差异基因。PCA 按特征中心化，不缩放标准差。样本分布展示全部 tested 行的中位数、四分位数和极值。相关和 PCA 均作探索性描述。
 - `matrix_plot.plot` 视图为 de_heat、sample_corr、distribution 和 sample_pca。可附加与样本顺序一致的 batch 标签数组。请勿把筛选后的热图组间分离解释为独立的显著性检验。
 
+## SampleInfo 与多组表达对比
+
+在 `expression_stats.analyze` 中提供可选 design 字典。samples 是按矩阵列顺序排列的 [样本 ID,组别] 列表，weights 以组名为键，必须覆盖全部 2–8 组且正负权重之和为零。每组至少两个样本。工作台负责将独立的 SampleInfo 按 ID 匹配。无 design 时保留原有两组入口。
+
+每次分析生成一个命名对比，全组共同拟合，权重为零的组仍进入模型。Control 为 −1，Low 和 High 各为 0.5 表示两个处理组的平均对数表达与对照的差。权重不会自动缩放。DESeq2 和 edgeR 使用数值对比，limma 通过 contrastAsCoef 直接拟合对比系数，以保留观测权重下的标准误。结果 model 记录设计矩阵与实际权重。BH 校正在每个 Contrast 内进行，不涵盖多次对比。
+
 ## 原始表达矩阵
 
-`templates/expression_stats.py` 的 `analyze(method, headers, rows, rscript=...)` 调用同目录的 expression.R。首列特征 ID 唯一，之后按 `Control:C1, Control:C2, Treated:T1, Treated:T2` 编写列名。组按首次出现排序，第二组相对第一组，每组至少两个独立生物学重复。无配对、批次或协变量。输入完整矩阵，勿预先按差异筛选。
+`templates/expression_stats.py` 的 `analyze(method, headers, rows, rscript=...)` 调用同目录的 expression.R。首列特征 ID 唯一，之后按 `Control:C1, Control:C2, Treated:T1, Treated:T2` 编写列名。组按首次出现排序，第二组相对第一组，每组至少两个独立生物学重复。此简化入口无配对、批次或协变量。输入完整矩阵，勿预先按差异筛选。
 
 - `deseq2` 使用原始非负整数 counts，median ratio 归一化，Wald 检验和逐项正态区间。保留 DESeq2 的 Cook 距离检查与独立过滤（alpha 0.05），禁用异常值自动替换。abundance 为 baseMean，statistic 为 Wald 统计量。
 - `limma` 与 `edger` 均对原始 counts 使用 filterByExpr 和 TMM。前者用 voom、lmFit、eBayes 和后验方差的 moderated t 区间，后者用 estimateDisp、glmQLFit、glmQLFTest。abundance 分别为平均 logCPM 和 edgeR logCPM，statistic 为 t 或 F。QL F 检验未直接返回系数 SE，因此区间留空。

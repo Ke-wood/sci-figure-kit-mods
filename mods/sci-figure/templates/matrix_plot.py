@@ -322,7 +322,7 @@ def expression_qc(r,theme,view,grid,overrides):
         coords = np.asarray(r["scores"])
         for i,(name,c) in enumerate(palette.items()):
             selected = coords[np.asarray(groups)==name]
-            ax.scatter(*selected.T,s=36,color=c,marker="os"[i],label=name,zorder=3)
+            ax.scatter(*selected.T,s=36,color=c,marker="os^DvhP<"[i],label=name,zorder=3)
         if n<=20:
             for point,label in zip(coords,samples):
                 side = 1 if point[0]<0 else -1

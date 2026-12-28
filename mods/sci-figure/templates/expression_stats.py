@@ -1,4 +1,4 @@
-"""Two independent groups. Preserve engine-adjusted p values and feature order."""
+"""Fit a named contrast while preserving adjustment and feature order."""
 import csv
 import math
 import os
@@ -9,15 +9,44 @@ from tempfile import TemporaryDirectory
 ENGINES = {"deseq2":"DESeq2", "edger":"edgeR QL", "limma":"limma-voom", "limma_log":"limma"}
 
 
-def analyze(method,headers,rows,*,rscript=None,env=None):
-    engine = ENGINES[method]
-    pairs = [h.split(":") for h in headers[1:]]
-    if any(len(p)!=2 or any(not v.strip() or v.strip()!=v for v in p) for p in pairs):
-        raise ValueError("样本列名使用 组名:样本ID")
-    groups = [p[0] for p in pairs]
+def model(headers,design):
+    pairs = design["samples"]
+    ids = [s for s,g in pairs]
+    groups = [g for s,g in pairs]
     names = list(dict.fromkeys(groups))
-    if len(names)!=2 or min(groups.count(g) for g in names)<2:
-        raise ValueError("只支持两组，每组至少两个独立生物学重复")
+    if (len(set(ids))!=len(ids) or len(ids)!=len(headers)-1 or
+            any(h not in (s,g+":"+s) for h,(s,g) in zip(headers[1:],pairs))):
+        raise ValueError("样本信息与表达列不一致")
+    if not 2<=len(names)<=8 or min(groups.count(g) for g in names)<2:
+        raise ValueError("需 2–8 组，每组至少两个样本")
+    weights = design["weights"]
+    if set(weights)!=set(names):
+        raise ValueError("Contrast 与分组不一致")
+    contrast = [float(weights[g]) for g in names]
+    if (not all(math.isfinite(v) for v in contrast) or abs(sum(contrast))>1e-9
+            or min(contrast)>=0 or max(contrast)<=0):
+        raise ValueError("Contrast 需正负权重且总和为零")
+    def side(sign):
+        return " + ".join((g if abs(v)==1 else f"{abs(v):.5g}×{g}")
+                          for g,v in zip(names,contrast) if sign*v>0)
+    matrix = [[int(g==level) for level in names] for g in groups]
+    return [(g,s) for s,g in pairs],[side(-1),side(1)],dict(columns=["Group · "+n for n in names],
+                                      matrix=matrix,contrast=contrast,groups=names)
+
+
+def analyze(method,headers,rows,*,rscript=None,env=None,design=None):
+    engine = ENGINES[method]
+    if design is not None:
+        pairs,names,spec = model(headers,design)
+        groups = [p[0] for p in pairs]
+    else:
+        pairs = [h.split(":") for h in headers[1:]]
+        if any(len(p)!=2 or any(not v.strip() or v.strip()!=v for v in p) for p in pairs):
+            raise ValueError("样本列名使用 组名:样本ID")
+        groups = [p[0] for p in pairs]
+        names = list(dict.fromkeys(groups))
+        if len(names)!=2 or min(groups.count(g) for g in names)<2:
+            raise ValueError("多组比较请使用 SampleInfo 和 Contrast")
     if len({p[1] for p in pairs})!=len(groups):
         raise ValueError("样本 ID 必须全表唯一")
     if not rows or len({r[0] for r in rows if r and r[0].strip()})!=len(rows):
@@ -41,9 +70,12 @@ def analyze(method,headers,rows,*,rscript=None,env=None):
                 writer.writerow(values)
         if method!="limma_log" and min(totals)==0:
             raise ValueError("存在总计数为零的样本")
+        if design is not None:
+            with (root/"model.csv").open("w",newline="") as f:
+                csv.writer(f).writerows([spec["contrast"],*spec["matrix"]])
         cmd = [rscript or os.getenv("STUDIO_RSCRIPT","Rscript"),"--vanilla",
                str(Path(__file__).resolve().with_name("expression.R")),method,
-               "".join(str(names.index(g)) for g in groups)]
+               "".join(str((spec["groups"] if design is not None else names).index(g)) for g in groups)]
         run = subprocess.run(cmd,cwd=root,env=env,timeout=200,capture_output=True)
         if run.returncode:
             raise ValueError(engine+" 失败，请检查 R 包及输入。"+run.stderr.decode("utf8","replace")[-700:])
@@ -70,5 +102,11 @@ def analyze(method,headers,rows,*,rscript=None,env=None):
                    normalization={"deseq2":"median ratio","limma_log":"pre-normalized log2"}.get(method,"TMM"),
                    warnings=run.stderr.decode("utf8","replace").strip()[-1000:])
     note = f"{engine} · {names[1]} vs {names[0]} · {interval}。BH q < 0.05 且 |log2FC| ≥ 1。排除 {summary['excluded']} 行，见 status。"
-    return dict(method="volcano",items=items,summary=summary,note=note,
+    extra = {}
+    if design is not None:
+        extra["model"] = spec
+        summary.update(groups=len(spec["groups"]),residual_df=len(pairs)-len(spec["columns"]),
+                       adjustment="BH within contrast")
+        note += " 校正范围为当前 Contrast 的完整检验族。"
+    return dict(method="volcano",items=items,summary=summary,note=note,**extra,
                 samples=[[s,g,float(v)] for (g,s),v in zip(pairs,factors,strict=True)])

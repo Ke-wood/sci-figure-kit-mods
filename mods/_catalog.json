@@ -150,7 +150,7 @@
     {
       "id": "sci-figure",
       "name": "sci-figure",
-      "summary": "DESeq2、limma、edgeR、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
+      "summary": "DESeq2、limma、edgeR 多组 Contrast、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
       "type": "snippets",
       "env": null,
       "purpose": "both",
