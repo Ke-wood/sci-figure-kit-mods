@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "enrichment-gseapy",
   "name": "gseapy 富集分析",
-  "summary": "ORA / GSEA 富集：本地基因集离线计算，产出富集表、统计量与人读摘要",
+  "summary": "GO / KEGG / 自定义 GMT · 从差异结果离线计算 ORA 与 Preranked GSEA，导出命中基因与 leading edge",
   "type": "snippets",
   "env": null,
   "purpose": "analysis",
@@ -43,7 +43,8 @@
   "license": "BSD-3-Clause",
   "docs": "docs.md",
   "templates": [
-    "templates/ora.py"
+    "templates/ora.py",
+    "templates/pathway_stats.py"
   ],
   "requires_review": false,
   "detection": {

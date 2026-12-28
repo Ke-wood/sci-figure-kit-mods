@@ -81,10 +81,16 @@ def forest(ax,r,palette,view):
             f"Area ∝ weight  /  I² = {s['I2']:.1f}%   τ² = {s['tau2']:.3g}   Q p = {s['p_Q']:.3g}")
 
 
+def term_text(value,index):
+    name = value.replace("_"," ")
+    return name if len(name)<=31 else f"{index+1}. {name[:26]}…"
+
+
 def enrich(ax,r,palette,view):
     rows = sorted(r["items"],key=lambda v:(v["q"],v["p"],-v["fold"]))[:15]
     y = np.arange(len(rows))
-    ax.set_yticks(y,[v["label"] for v in rows])
+    labels = [term_text(v["label"],i) if r["method"]=="ora" else v["label"] for i,v in enumerate(rows)]
+    ax.set_yticks(y,labels)
     ax.set_ylim(len(rows)-.38,-.65)
     x = np.array([v["ratio"] for v in rows])
     if view=="bars":
@@ -107,17 +113,57 @@ def enrich(ax,r,palette,view):
     return "Over-representation analysis",f"Top {len(rows)} of {len(r['items'])}  /  diamond: BH q < 0.05"
 
 
+def gsea(ax,r,palette,view):
+    def fdr(t):
+        return format(t["FDR"],".2g") if t["FDR"] else "0*"
+    if view=="curve":
+        t = r["items"][0]
+        y = np.r_[0,r["curve"]]
+        x = np.arange(len(y))
+        color = palette[0 if t["NES"]>0 else 1]
+        ax.fill_between(x,y,0,color=color,alpha=.13)
+        ax.plot(x,y,color=color,lw=1.4)
+        ax.axhline(0,color="#657684",lw=.7)
+        ax.vlines(np.asarray(r["positions"])+1,0,.06,transform=ax.get_xaxis_transform(),
+                  color=color,lw=.7)
+        ax.set_xlabel("Rank in full tested list")
+        ax.set_ylabel("Running enrichment score")
+        ax.set_xlim(0,len(y)-1)
+        note = f"NES {t['NES']:.2f}  /  FDR {fdr(t)}  /  ticks: hits"
+        if not t["FDR"]:
+            note += "  /  *zero estimate (1,000 permutations)"
+        return "GSEA · "+term_text(t["label"],0),note
+    rows = r["items"][:15]
+    idx = np.arange(len(rows))
+    colors = [palette[0 if t["NES"]>0 else 1] for t in rows]
+    ax.barh(idx,[t["NES"] for t in rows],height=.56,color=colors)
+    ax.axvline(0,color="#657684",lw=.7)
+    ax.set_yticks(idx,[term_text(t["label"],i) for i,t in enumerate(rows)])
+    ax.invert_yaxis()
+    for i,t in enumerate(rows):
+        ax.text(1.02,i,f"FDR {fdr(t)}",transform=ax.get_yaxis_transform(),va="center",fontsize=7)
+    ax.set_xlabel("Normalized enrichment score")
+    note = f"Top {len(rows)} of {len(r['items'])}  /  1,000 gene set permutations"
+    if any(not t["FDR"] for t in rows):
+        note += "  /  *zero estimate"
+    return "Preranked GSEA",note
+
+
 def plot(result,theme="color",view="original",grid=True):
     method = result["method"]
     n = len(result["items"])
-    height = {"volcano":4.7,"forest":max(3.8,1.9+n*.31),"enrich":max(3.8,1.8+min(n,15)*.33)}[method]
+    height = {"gsea":4.5 if view=="curve" else max(3.8,1.8+min(n,15)*.33),"ora":max(3.8,1.8+min(n,15)*.33),"volcano":4.7,"forest":max(3.8,1.9+n*.31),"enrich":max(3.8,1.8+min(n,15)*.33)}[method]
     with plt.rc_context({"font.size":8,"font.sans-serif":["Microsoft YaHei","DejaVu Sans"],"text.parse_math":False}):
         fig,ax = plt.subplots(figsize=(7,height),layout="constrained")
         ax.spines[["top","right"]].set_visible(False)
         ax.set_axisbelow(True)
         if grid:
             ax.grid(axis="both" if method=="volcano" else "x",color="#E2E7EB",lw=.55)
-        title,note = {"volcano":volcano,"forest":forest,"enrich":enrich}[method](ax,result,PALETTES[theme],view)
+        title,note = {"volcano":volcano,"forest":forest,"enrich":enrich,"ora":enrich,"gsea":gsea}[method](ax,result,PALETTES[theme],view)
+        if method in ("ora","gsea"):
+            title = result["summary"].get("library","GMT")+" · "+title
+            if method=="ora":
+                note = result["summary"]["direction"]+"  /  "+note
         fig.suptitle(title,x=.02,ha="left",fontsize=11,weight="bold",color="#193749")
         fig.supxlabel(note,x=.02,ha="left",fontsize=7.5,color="#405568")
         return fig
