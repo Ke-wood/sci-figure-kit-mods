@@ -1,0 +1,113 @@
+"""Publication views for differential, inverse-variance and ORA summaries."""
+from math import log10
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Polygon
+from matplotlib.ticker import PercentFormatter
+
+PALETTES = {"color":("#12658A","#BC4926","#8899A3"),"muted":("#506486","#A05B53","#A1ACAF"),
+            "mono":("#151515","#595959","#B5B5B5")}
+
+
+def volcano(ax,r,palette,view):
+    rows = r["items"]
+    ceiling = max([2.]+[-log10(t["q"]) for t in rows if t["q"]>0])+1
+    def y(t):
+        return -log10(t["q"]) if t["q"] else ceiling
+    for pos in (-1,1):
+        ax.axvline(pos,color="#74838B",lw=.7,ls="--")
+    ax.axhline(-log10(.05),color="#74838B",lw=.7,ls="--")
+    for key,color,marker in (("Other",palette[2],"o"),("Down",palette[0],"v"),("Up",palette[1],"^")):
+        group = [v for v in rows if v["direction"]==key]
+        if not group:
+            continue
+        with_se = [v for v in group if v["SE"] is not None]
+        if with_se:
+            ax.errorbar([v["log2FC"] for v in with_se],[y(v) for v in with_se],
+                        xerr=[v["upper95"]-v["log2FC"] for v in with_se],fmt="none",
+                        ecolor=color,elinewidth=.65,alpha=.28 if key=="Other" else .65)
+        ax.scatter([t["log2FC"] for t in group],[y(t) for t in group],s=11 if key=="Other" else 24,
+                   marker=marker,color=color,alpha=.62 if key=="Other" else .92,
+                   lw=.25,edgecolors="white",label=f"{key} ({len(group)})",zorder=3)
+    if view!="plain":
+        for direction in ("Up","Down"):
+            group = sorted((v for v in rows if v["direction"]==direction),key=lambda v:v["q"])
+            if group:
+                t = group[0]
+                ax.annotate(t["label"],(t["log2FC"],y(t)),xytext=(0,7),textcoords="offset points",
+                            ha="center",fontsize=8,weight="bold")
+    ax.set_xlabel("log2 fold change")
+    ax.set_ylabel("−log10 (BH q)")
+    ax.set_ylim(-.08,max(2.,max(map(y,rows))*1.19))
+    ax.legend(frameon=False,loc="upper left",bbox_to_anchor=(1,1))
+    note = "|log2FC| ≥ 1 · q < 0.05"
+    if r["summary"]["missing_SE"]<len(rows):
+        note += "  /  95% CI where SE supplied"
+    if r["summary"]["missing_SE"]:
+        note += f"  /  no SE: {r['summary']['missing_SE']}"
+    if r["summary"]["zero_q"]:
+        note += f"  /  q=0 at {ceiling:.2g}"
+    return "Volcano plot",note
+
+
+def forest(ax,r,palette,view):
+    rows,s = r["items"],r["summary"]
+    key = "fixed" if view=="fixed" else "random"
+    y = np.arange(len(rows))
+    effect = np.array([t["effect"] for t in rows])
+    w = np.array([t["weight_"+key] for t in rows])
+    ax.axvline(0,ls="--",lw=.8,color="#687C87")
+    ax.errorbar(effect,y,xerr=[t["upper95"]-t["effect"] for t in rows],
+                fmt="none",ecolor=palette[0],capsize=2,lw=1.1)
+    ax.scatter(effect,y,s=110*w/w.max(),marker="s",color=palette[0],edgecolors="white",lw=.45,zorder=3)
+    k = len(rows)+.45
+    ax.axhline(k-.8,color="#BFCAD0",lw=.7)
+    ax.add_patch(Polygon([(s[key+"_low"],k),(s[key],k-.34),(s[key+"_high"],k),(s[key],k+.34)],
+                         color=palette[1]))
+    ax.set_yticks([*y,k],[t["label"] for t in rows]+["Pooled"])
+    ax.set_ylim(k+.7,-.8)
+    ax.set_xlabel("Effect · 95% CI")
+    return ("Fixed-effect model" if key=="fixed" else "Random-effects model · DL",
+            f"Area ∝ weight  /  I² = {s['I2']:.1f}%   τ² = {s['tau2']:.3g}   Q p = {s['p_Q']:.3g}")
+
+
+def enrich(ax,r,palette,view):
+    rows = sorted(r["items"],key=lambda v:(v["q"],v["p"],-v["fold"]))[:15]
+    y = np.arange(len(rows))
+    ax.set_yticks(y,[v["label"] for v in rows])
+    ax.set_ylim(len(rows)-.38,-.65)
+    x = np.array([v["ratio"] for v in rows])
+    if view=="bars":
+        ax.barh(y,x,height=.55,color=palette[2],alpha=.35)
+    ax.axvline(0,lw=.6,color="#637582")
+    for significant,color,marker in ((False,palette[2],"o"),(True,palette[0],"D")):
+        idx = [i for i,v in enumerate(rows) if (v["q"]<.05)==significant]
+        if not idx:
+            continue
+        a = x[idx]
+        lo = np.minimum(a,[rows[i]["lower95"] for i in idx])
+        hi = np.maximum(a,[rows[i]["upper95"] for i in idx])
+        ax.errorbar(a,idx,xerr=[a-lo,hi-a],fmt="none",ecolor=color,capsize=2,lw=1.1)
+        ax.scatter(a,idx,s=32,marker=marker,color=color,edgecolors="white",lw=.5,zorder=3)
+    for i,v in enumerate(rows):
+        ax.text(1.03,i,f"{v['hits']}/{v['selected']}   q={v['q']:.2g}",transform=ax.get_yaxis_transform(),
+                ha="left",va="center",fontsize=7)
+    ax.xaxis.set_major_formatter(PercentFormatter(1))
+    ax.set_xlabel("Hit proportion · Wilson 95% CI")
+    return "Over-representation analysis",f"Top {len(rows)} of {len(r['items'])}  /  diamond: BH q < 0.05"
+
+
+def plot(result,theme="color",view="original",grid=True):
+    method = result["method"]
+    n = len(result["items"])
+    height = {"volcano":4.7,"forest":max(3.8,1.9+n*.31),"enrich":max(3.8,1.8+min(n,15)*.33)}[method]
+    with plt.rc_context({"font.size":8,"font.sans-serif":["Microsoft YaHei","DejaVu Sans"],"text.parse_math":False}):
+        fig,ax = plt.subplots(figsize=(7,height),layout="constrained")
+        ax.spines[["top","right"]].set_visible(False)
+        ax.set_axisbelow(True)
+        if grid:
+            ax.grid(axis="both" if method=="volcano" else "x",color="#E2E7EB",lw=.55)
+        title,note = {"volcano":volcano,"forest":forest,"enrich":enrich}[method](ax,result,PALETTES[theme],view)
+        fig.suptitle(title,x=.02,ha="left",fontsize=11,weight="bold",color="#193749")
+        fig.supxlabel(note,x=.02,ha="left",fontsize=7.5,color="#405568")
+        return fig

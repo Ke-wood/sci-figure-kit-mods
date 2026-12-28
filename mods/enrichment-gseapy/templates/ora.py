@@ -119,6 +119,16 @@ def main() -> int:
     table.to_csv(tsv, sep="\t", index=False)
     if intervals is not None:
         intervals.to_csv(os.path.join(args.out,"intervals.csv"),index=False)
+    if not isinstance(background,int) and set(genes)<set(background):
+        import csv
+        query,universe = set(genes),set(background)
+        with open(os.path.join(args.out,"counts.csv"),"w",encoding="utf-8-sig",newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["Term","Hits","Selected","SetSize","Background"])
+            for term,members in gene_sets.items():
+                region = set(members)&universe
+                if 0<len(region)<len(universe):
+                    writer.writerow([term,len(query&region),len(query),len(region),len(universe)])
 
     sig = table[padj < args.cutoff]
 

@@ -1,5 +1,13 @@
 # sci-figure（模板库）
 
+## 独立汇总表分析
+
+科学 Python 在 templates 下调用 evidence_stats.analyze(method, headers, rows)，把返回值传给 evidence_plot.plot(result, theme="color", view="original")。只需 NumPy、SciPy 和 Matplotlib。名称列唯一。
+
+- volcano 使用 Feature、log2FC、p、SE，支持 Gene 或 ID、log2FoldChange 或 logFC、pvalue 或 P.Value、lfcSE。需输入完整检验族，按原始 p 做 BH。q < 0.05 且绝对 log2FC ≥ 1 时着色。SE 应为同一效应尺度的标准误，缺失则不画该点区间。原始 p 为零的显示位置封顶，结果值不变。plain 隐藏顶部标签。
+- forest 输入 Study、Effect、SE，研究相互独立，效应尺度及方向一致。比值先取自然对数并使用对数尺度的 SE。固定效应使用逆方差，随机效应采用 DerSimonian–Laird，τ² 下限为零，双侧正态近似区间。默认随机效应，fixed 显示固定效应。研究很少时区间可能偏窄。
+- enrich 输入 Term、Hits、Selected、SetSize、Background，所有计数使用同一背景。支持 GeneRatio 和 BgRatio 两个分数字段，或 Overlap 配合 Selected、Background。包含零命中的完整检验族，单侧超几何概率，BH 校正，命中比例为 Hits / Selected。Wilson 区间描述该比例，不能解释为富集倍数区间。bars 添加条形底图。
+
 ## Matrix 独立分析
 
 直接在 templates 目录使用科学 Python，依赖 NumPy、SciPy 1.16+、Matplotlib，不启动商业应用。首列是唯一字符串样本 ID，后续 2–24 列为数值变量。要求 4–2000 行独立样本，聚类限 150 行。不自动填补缺测，也不静默丢弃样本。
