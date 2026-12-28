@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sci-figure",
   "name": "sci-figure",
-  "summary": "独立组和配对估计图 · Welch’s ANOVA、Games–Howell、One-way ANOVA、Tukey HSD、Paired t-test。保留柱图与回归散点。",
+  "summary": "独立组、配对估计、重复测量、随机截距混合模型、双因素与三因素 ANOVA，含 Holm 比较与 95% CI。保留柱图与回归散点。",
   "type": "snippets",
   "env": null,
   "source": {
@@ -17,6 +17,18 @@
   },
   "install": {},
   "routes": [
+    {
+      "intent": "平衡多因素、重复测量、随机截距与简单效应",
+      "backend": "snippet:templates/design_stats.py",
+      "why": "本地独立统计，Holm 校正及逐点 95% CI",
+      "fallback": "检查配对、缺测与各格样本数"
+    },
+    {
+      "intent": "受试者轨迹与交互作用均值区间图",
+      "backend": "snippet:templates/design_plot.py",
+      "why": "根据保存的估计和区间重绘",
+      "fallback": "检查分析快照"
+    },
     {
       "intent": "要一份能直接抄改的 SCI 图脚本骨架",
       "backend": "snippet:examples/python/",

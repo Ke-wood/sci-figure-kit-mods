@@ -1,5 +1,15 @@
 # sci-figure（模板库）
 
+## 独立设计分析和区间图
+
+本地扩展 templates/design_stats.py 的 analyze(method, rows) 只用 NumPy、SciPy 和 statsmodels。templates/design_plot.py 的 plot(stats) 只读取返回结果。各项比较均为双侧，方向 second − first，同一分析内所有对比一起做 Holm 校正。图中均值及比较表差值是逐项 95% CI，没有作同时区间校正。样本量按独立实验单位计算，技术重复应先汇总。
+
+- rm 输入每行 [条件名, 数值, 受试者编号]，完整配对。检查残差与异常值，球形性存疑时使用 p_GG。轨迹对应独立受试者，图示各条件边际 t 区间，差值用配对 t 检验。
+- mixed 同上，可省略缺测条目。条件作分类固定效应，受试者作随机截距，同质独立正态残差。REML 拟合，Wald 渐近推断，假设给定已观测信息后随机缺测。小样本、随机斜率或额外时间相关性需要进一步建模。
+- two_post 每行 [A, B, 数值]，three 每行 [A, B, C, 数值]，各格平衡且独立，近似正态和同方差。报告全部主效应与交互，F 检验各自未校正。其余因素固定比较一个因素，使用合并残差。交互明显时优先解释简单效应。
+
+scripts/check_design_spss.py 接受 SPSS 自带 Python 的路径，只发送固定合成数据，核对 F、Greenhouse–Geisser 校正 p、混合模型估计均值及方差分量。SPSS 的有限自由度检验与本模板渐近推断不可互换。
+
 ## 五个本地 Mod 的共用区间图
 
 运行 `python templates/interval_plot.py intervals.csv figure`，可用 `--reference 0` 添加零差值线。统一列名为 label,estimate,low,high,interval，每份表限一种区间定义且各行标签唯一。按原始顺序每 16 行一页，生成 PNG、PDF、SVG 和输入摘要。不重新计算统计结果。条件优势比默认参考线为 1，无穷上限以箭头表示。网络图中的范围仅代表阈值敏感性。

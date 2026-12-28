@@ -4,7 +4,7 @@
     {
       "name": "统计与出图",
       "tools": {
-        "sci-figure": "独立组与配对数据 · Python 估计图、散点和柱图",
+        "sci-figure": "独立组、配对与多因素 · 估计图、交互作用、受试者轨迹",
         "ggpubfigs": "R 配对分析与期刊主题",
         "icarus-figures": "特色图型 · 雨云图等，使用独立环境"
       }
@@ -150,7 +150,7 @@
     {
       "id": "sci-figure",
       "name": "sci-figure",
-      "summary": "独立组和配对估计图 · Welch’s ANOVA、Games–Howell、One-way ANOVA、Tukey HSD、Paired t-test。保留柱图与回归散点。",
+      "summary": "独立组、配对估计、重复测量、随机截距混合模型、双因素与三因素 ANOVA，含 Holm 比较与 95% CI。保留柱图与回归散点。",
       "type": "snippets",
       "env": null,
       "purpose": "both",
