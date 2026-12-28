@@ -1,5 +1,25 @@
 # sci-figure（模板库）
 
+## Matrix 独立分析
+
+直接在 templates 目录使用科学 Python，依赖 NumPy、SciPy 1.16+、Matplotlib，不启动商业应用。首列是唯一字符串样本 ID，后续 2–24 列为数值变量。要求 4–2000 行独立样本，聚类限 150 行。不自动填补缺测，也不静默丢弃样本。
+
+```python
+import csv
+from matrix_stats import analyze
+from matrix_plot import plot
+
+with open("measurements.csv", encoding="utf-8-sig", newline="") as f:
+    headers, *rows = csv.reader(f)
+result = analyze("pca", headers, rows)
+plot(result, view="scree").savefig("scree.pdf")
+```
+
+- pearson 与 spearman 计算所有唯一变量对，双侧检验。p、q 分别是原始检验和 Benjamini–Hochberg 校正。Pearson 使用 Fisher z 逐对区间。Spearman 采用平均秩，每次按整行重采样并重新排名，百分位区间不作同时校正。少于 500 行时优先用 9999 次随机置换的 p_perm、q_perm，统计绝对相关不小于原值的次数，加一校正。星号以该列 q_perm 为准。其余情况 Spearman 使用渐近检验。完美相关可能产生退化区间。
+- cluster 按列使用样本标准差做 z 标准化，两轴欧氏距离、平均连接、最优叶序。变量树用整行重采样后相同叶集的复现比例，根不计入，不解释为置信水平。结果保存两棵树和从零开始的排列索引。
+- pca 对相同标准化矩阵做薄 SVD。方向绝对值最大项取正，scores 为投影，loadings 为单位方向。view 可用 scores、loadings、scree。碎石图显示按降序排列的解释方差比例和逐项百分位区间，不对单个观测画误差线。
+- 重采样 1000 次，种子 27319。PCA 和聚类在每次重采样重新标准化。遇常量跳过该次，Spearman 按变量对记录有效次数。有效率不足 90% 不报告相应区间或支持率。小样本、强并列和近重特征值应谨慎解释。
+
 ## 独立设计分析和区间图
 
 本地扩展 templates/design_stats.py 的 analyze(method, rows) 只用 NumPy、SciPy 和 statsmodels。templates/design_plot.py 的 plot(stats) 只读取返回结果。各项比较均为双侧，方向 second − first，同一分析内所有对比一起做 Holm 校正。图中均值及比较表差值是逐项 95% CI，没有作同时区间校正。样本量按独立实验单位计算，技术重复应先汇总。

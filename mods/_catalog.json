@@ -150,7 +150,7 @@
     {
       "id": "sci-figure",
       "name": "sci-figure",
-      "summary": "独立组、配对估计、重复测量、随机截距混合模型、双因素与三因素 ANOVA，含 Holm 比较与 95% CI。保留柱图与回归散点。",
+      "summary": "相关矩阵、聚类热图、PCA、独立组和配对估计、重复测量、混合模型与多因素 ANOVA。支持多重校正和区间图。",
       "type": "snippets",
       "env": null,
       "purpose": "both",
