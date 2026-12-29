@@ -5,13 +5,21 @@ from scipy import stats
 import statsmodels.api as sm
 
 
-def analyze(method,cols,rows):
+def analyze(method,cols,rows,options=None,design=None):
+    options = options or {}
+    robust = options.get("robust",False)
+    if method in ("ols","logistic"):
+        if design is None:
+            import runpy
+            from pathlib import Path
+            design = runpy.run_path(str(Path(__file__).with_name("model_design.py")))
+        cols,rows,context = design["encode"](method,cols,rows,options)
     if method not in ("ols","logistic","partial"):
         raise ValueError("Unknown model")
     ids = [row[0] for row in rows]
     data = np.asarray([row[1:] for row in rows],float)
     n,p = data.shape
-    if (not 2<=p<=13 or n<max(6,p+3) or len(set(ids))!=n or not all(ids)
+    if (not 2<=p<=33 or n<max(6,p+3) or len(set(ids))!=n or not all(ids)
             or not np.isfinite(data).all() or len(cols)!=p+1):
         raise ValueError("需唯一 ID、完整数值和足够独立样本（至少 6 行，残差自由度至少 3）")
     y,x = data[:,0],data[:,1:]
@@ -44,6 +52,8 @@ def analyze(method,cols,rows):
         raise ValueError("存在杠杆值为 1 的样本，无法估计诊断量")
     residual = influence.resid_studentized if logistic else influence.resid_studentized_internal
     cooks = influence.cooks_distance[0]
+    if robust:
+        fit = (fit.model.fit(cov_type="HC0") if logistic else fit.get_robustcov_results(cov_type="HC3",use_t=True))
     limits = fit.conf_int()
     estimate = fit.params
     effect = "OR" if logistic else "Beta"
@@ -56,14 +66,15 @@ def analyze(method,cols,rows):
         coefficients.append([name,estimate[i],*limits[i],fit.pvalues[i],fit.params[i],fit.bse[i]])
     diag = [["ID","Observed","Fitted","Standardized residual","Leverage","Cook D",cols[2]]]
     diag.extend([sid,*vals] for sid,*vals in zip(ids,y,fit.fittedvalues,residual,leverage,cooks,x[:,0]))
-    grid = np.tile(X.mean(axis=0),(101,1))
-    grid[:,1] = np.linspace(x[:,0].min(),x[:,0].max(),101)
+    grid = np.column_stack([np.ones(len(context["axis"])),context["grid"]])
     ci = fit.get_prediction(grid).summary_frame(alpha=.05)
-    curve = [[cols[2],"Fit","lower95","upper95"]+([] if logistic else ["PI lower95","PI upper95"])]
-    fields = ["mean","mean_ci_lower","mean_ci_upper"]+([] if logistic else ["obs_ci_lower","obs_ci_upper"])
-    curve.extend([v,*row] for v,row in zip(grid[:,1],ci[fields].to_numpy()))
+    show_pi = not logistic and not robust
+    curve = [[context["first"],"Fit","lower95","upper95"]+([] if not show_pi else ["PI lower95","PI upper95"])]
+    fields = ["mean","mean_ci_lower","mean_ci_upper"]+([] if not show_pi else ["obs_ci_lower","obs_ci_upper"])
+    curve.extend([v,*row] for v,row in zip(context["axis"],ci[fields].to_numpy()))
     summary = [["Metric","Value"],["N",n],["Outcome",cols[1]],["AIC",fit.aic],["Residual df",int(fit.df_resid)]]
-    note = "其他变量固定在样本均值。95% 区间为逐点区间。"
+    summary.append(["Covariance",fit.cov_type])
+    note = "其他数值变量固定在均值，分类变量固定在参照组。95% 区间为逐点区间。"
     if logistic:
         summary.extend([["Events",int(y.sum())],["Deviance",fit.deviance],["Brier (in sample)",np.mean((fit.fittedvalues-y)**2)]])
         note += "OR 采用 Wald 区间。概率带不表示个体二元结局预测区间。残差为标准化 Pearson 残差。"
@@ -72,13 +83,21 @@ def analyze(method,cols,rows):
     else:
         summary.extend([["R²",fit.rsquared],["Adjusted R²",fit.rsquared_adj],["F",fit.fvalue],["F p",fit.f_pvalue],
                         ["Residual SD",np.sqrt(fit.mse_resid)]])
-        note += "均值置信带与新个体预测区间假定线性、独立、同方差及正态误差。残差为内部学生化残差。"
+        note += "HC3 不假设同方差，仅报告均值区间。" if robust else "均值置信带与新个体预测区间假定线性、独立、同方差及正态误差。"
+        note += "残差为内部学生化残差。"
     tables = {"Summary":summary,"Coefficients":coefficients,"Diagnostics":diag,"Predictions":curve}
-    if p>2:
-        tables["At means"] = [["Variable","Value"],*[list(v) for v in zip(cols[3:],grid[0,2:])]]
+    tables.update(design["diagnostics"](x,cols[2:],None if logistic else fit))
+    if len(context["encoding"])>1:
+        tables["Encoding"] = context["encoding"]
+    if context["fixed"]:
+        tables["At means"] = [["Variable","Value"],*context["fixed"]]
+    if robust:
+        note += " 稳健标准误 "+fit.cov_type+"。"
+    if max(row[1] for row in tables["VIF"][1:])>=5:
+        note += " 部分展开项 VIF ≥ 5，建议检查共线性及交互项。"
     if any(not np.isfinite(v) for rows in tables.values() for row in rows for v in row if not isinstance(v,str)):
         raise ValueError("诊断或区间出现非有限值，请检查数据")
-    return dict(method=method,tables=tables,note=note)
+    return dict(method=method,tables=tables,note=note,categorical=context["categorical"],robust=robust)
 
 
 def partial(cols,ids,y,X):

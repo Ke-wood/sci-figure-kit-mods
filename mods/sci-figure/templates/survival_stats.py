@@ -5,7 +5,59 @@ from scipy.stats import chi2,norm
 from statsmodels.duration.hazard_regression import PHReg
 
 
-def analyze(method,cols,rows):
+def ph_score(time,status,X,beta,terms):
+    """Score for beta(t)=beta + gamma log(t), profiling out constant beta.
+    Use Efron risk-set moments at each tied failure time.
+    """
+    from scipy.stats import chi2
+    times = np.unique(time[status==1])
+    center = np.log(time[status==1]).mean()
+    p = X.shape[1]
+    U = np.zeros((2,p))
+    I = np.zeros((3,p,p))
+    eta = X@beta
+    for t in times:
+        at = time>=t
+        died = (time==t)&(status==1)
+        g = np.log(t)-center
+        d = int(died.sum())
+        w = np.exp(eta[at]-eta[at].max())
+        D = died[at]
+        Z = X[at]
+        s = X[died].sum(axis=0)
+        v = np.zeros((p,p))
+        for j in range(d):
+            weights = w*(1-j/d*D)
+            weights /= weights.sum()
+            mu = weights@Z
+            s -= mu
+            v += (Z.T*weights)@Z-np.outer(mu,mu)
+        U[0] += s
+        U[1] += g*s
+        I[0] += v
+        I[1] += g*v
+        I[2] += g*g*v
+    table = [["Term","Chi-square","df","p"]]
+    if len(times)<2 or np.linalg.matrix_rank(I[0])<p:
+        return table+[["Global",None,p,None]]
+    project = np.linalg.solve(I[0],I[1]).T
+    score = U[1]-project@U[0]
+    info = I[2]-project@I[1]
+    stat = float(score@np.linalg.solve(info,score)) if np.all(np.linalg.eigvalsh(info)>1e-10) else None
+    table.append(["Global",stat,p,chi2.sf(stat,p) if stat is not None else None])
+    for k,term in enumerate(terms):
+        value = float(score[k]**2/info[k,k]) if info[k,k]>1e-10 else None
+        table.append([term,value,1,chi2.sf(value,1) if value is not None else None])
+    return table
+
+
+def analyze(method,cols,rows,options=None,design=None):
+    if method=="cox":
+        if design is None:
+            import runpy
+            from pathlib import Path
+            design = runpy.run_path(str(Path(__file__).with_name("model_design.py")))
+        cols,rows,context = design["encode"](method,cols,rows,options or {})
     ids = [r[0] for r in rows]
     data = np.asarray([r[1:] for r in rows],float)
     if (not ids or not all(ids) or len(set(ids))!=len(ids) or len(cols)<3
@@ -39,10 +91,18 @@ def analyze(method,cols,rows):
         terms.append([name,np.exp(fit.params[j]),*np.exp(bounds[j]),fit.pvalues[j],fit.params[j],fit.bse[j]])
     summary = [["Metric","Value"],["N",len(ids)],["Events",int(status.sum())],
                ["Censored",int(len(ids)-status.sum())],["Partial log likelihood",fit.llf],["Ties","Efron"]]
-    note = "右删失，Cox PH，Efron 并列事件，HR 为每单位变化，Wald 95% CI。需独立删失和比例风险假设，未自动检验比例风险。"
+    note = "右删失，Cox PH，Efron 并列事件，HR 为每单位变化，Wald 95% CI。需独立删失。PH 检验使用与 log(time) 交互的得分检验，逐项 p 未校正。"
     if status.sum()<10*X.shape[1]:
         note += " 每个变量的事件数偏少，请谨慎解释。"
-    return dict(method=method,tables={"Summary":summary,"Hazard ratios":terms},note=note)
+    tables = {"Summary":summary,"Hazard ratios":terms,
+              "PH test":ph_score(time,status,X,fit.params,cols[3:]),**design["diagnostics"](X,cols[3:])}
+    if len(context["encoding"])>1:
+        tables["Encoding"] = context["encoding"]
+    if tables["PH test"][1][3] is None:
+        note += " 全局 PH 检验信息不足，无法估计。"
+    elif tables["PH test"][1][3]<.05:
+        note += " 检测到时间相关效应，请复核比例风险假设。"
+    return dict(method=method,tables=tables,note=note)
 
 
 def logrank(time,event,group,levels):

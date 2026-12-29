@@ -39,6 +39,18 @@ def plot(result,theme="color",view="original",grid=True):
             ax.xaxis.set_minor_formatter(NullFormatter())
         ax.set_xlabel("Odds ratio · log scale" if logistic else "Coefficient")
         title,note = outcome+" · model estimates","95% CI  /  intercept in Coefficients table"
+    elif view=="prediction" and result.get("categorical") or view=="original" and result.get("categorical"):
+        curve = tables["Predictions"]
+        labels = [r[0] for r in curve[1:]]
+        fit,lo,hi,*pi = np.asarray([r[1:] for r in curve[1:]]).T
+        positions = np.arange(len(labels))
+        if pi:
+            ax.vlines(positions,*pi,color=b,lw=1.2,label="95% prediction interval")
+        ax.errorbar(positions,fit,yerr=[fit-lo,hi-fit],fmt="o",capsize=4,color=a,label="95% mean CI")
+        ax.set_xticks(positions,labels,rotation=25,ha="right")
+        ax.set(xlabel=curve[0][0],ylabel=("P("+outcome+" = 1)" if logistic else outcome))
+        ax.legend(frameon=False,fontsize=8)
+        title,note = "Adjusted estimates","Other predictors at means or reference levels"
     elif view=="residuals":
         for v in (-2,0,2):
             ax.axhline(v,ls="--" if v else "-",lw=.8,color=b if v else "#77818A")
@@ -81,8 +93,10 @@ def plot(result,theme="color",view="original",grid=True):
             if logistic:
                 ax.set_ylim(-.035,1.035)
             title = "Logistic regression" if logistic else "Linear regression"
-            note = "Pointwise intervals"+("  /  other predictors at their means" if "At means" in tables else "")
+            note = "Pointwise intervals"+("  /  others at means or reference levels" if "At means" in tables else "")
         ax.legend(frameon=False,fontsize=8)
+    if result.get("robust") and view in ("prediction","original","estimates"):
+        note += "  /  "+("HC0" if logistic else "HC3")
     ax.set_title(title,loc="left",weight="bold",fontsize=11,pad=10)
     fig.supxlabel(note,fontsize=8,color="#485665")
     return fig
