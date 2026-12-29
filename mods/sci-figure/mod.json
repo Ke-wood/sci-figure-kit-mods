@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sci-figure",
   "name": "sci-figure",
-  "summary": "DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、ROC 与配对 DeLong、Logistic 分层交叉验证与校准、Bootstrap 区间、Kaplan–Meier、Log-rank 与 Cox、偏相关、线性与 Logistic 回归、分类编码与交互、稳健标准误、VIF 与 PH 检验、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
+  "summary": "DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、ROC 与配对 DeLong、Logistic 分层交叉验证与校准、Bootstrap 区间、Kaplan–Meier、Log-rank 与 Cox、偏相关、线性与 Logistic 回归、分类编码与交互、稳健标准误、VIF 与 PH 检验、期刊主题、智能排版与均值误差、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
   "type": "snippets",
   "env": null,
   "source": {
@@ -17,6 +17,12 @@
   },
   "install": {},
   "routes": [
+    {
+      "intent": "统一出版风格、图例与标注避让",
+      "backend": "snippet:templates/journal_render.py",
+      "why": "按主题处理现有图形，保留手动指定的颜色和区间定义",
+      "fallback": "检查分图尺寸和字体"
+    },
     {
       "intent": "ROC、AUC、Youden 阈值与配对 DeLong",
       "backend": "snippet:templates/roc_stats.py",
@@ -124,6 +130,9 @@
     "templates/model_design.py",
     "templates/logistic_validation.py",
     "templates/validation_metrics.py",
+    "templates/journal_profiles.json",
+    "templates/journal_render.py",
+    "templates/interval_display.py",
     "templates/regression_stats.py",
     "templates/regression_plot.py",
     "templates/survival_stats.py",

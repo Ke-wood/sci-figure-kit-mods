@@ -1,0 +1,53 @@
+{
+  "nature": {
+    "name": "Nature · 紧凑",
+    "family": "Arial",
+    "font_pt": 7.5,
+    "stroke_pt": 0.7,
+    "grid": false,
+    "palette": [
+      "#13496C",
+      "#BC5229",
+      "#209E83",
+      "#81548F",
+      "#96640B",
+      "#436078",
+      "#9A315C",
+      "#45651D"
+    ]
+  },
+  "science": {
+    "name": "Science · 高对比",
+    "family": "DejaVu Sans",
+    "font_pt": 8,
+    "stroke_pt": 0.9,
+    "grid": true,
+    "palette": [
+      "#14365E",
+      "#C13C26",
+      "#0B9BA7",
+      "#794E84",
+      "#815F03",
+      "#3C633E",
+      "#9F355B",
+      "#55536E"
+    ]
+  },
+  "cell": {
+    "name": "Cell · 清晰分组",
+    "family": "Arial",
+    "font_pt": 8.5,
+    "stroke_pt": 1.05,
+    "grid": false,
+    "palette": [
+      "#00444A",
+      "#C0465B",
+      "#628FCF",
+      "#8A5C16",
+      "#714B88",
+      "#456F35",
+      "#9D4821",
+      "#5C5F70"
+    ]
+  }
+}
