@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sci-figure",
   "name": "sci-figure",
-  "summary": "DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
+  "summary": "DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、偏相关、线性与 Logistic 回归、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
   "type": "snippets",
   "env": null,
   "source": {
@@ -17,6 +17,12 @@
   },
   "install": {},
   "routes": [
+    {
+      "intent": "偏相关、多元线性与 Logistic 回归",
+      "backend": "snippet:templates/regression_stats.py",
+      "why": "逐点置信带、个体预测区间、残差与影响诊断",
+      "fallback": "检查结局编码、秩和独立性"
+    },
     {
       "intent": "多个 Contrast 联合热图、效应量森林图、UpSet、Venn 与交集提取",
       "backend": "snippet:templates/contrast_sets_stats.py",
@@ -103,6 +109,8 @@
     "templates/expression_stats.py",
     "templates/contrast_sets_stats.py",
     "templates/contrast_sets_plot.py",
+    "templates/regression_stats.py",
+    "templates/regression_plot.py",
     "templates/expression_qc_stats.py",
     "templates/matrix_plot.py",
     "templates/evidence_plot.py",
