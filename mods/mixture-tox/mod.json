@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "mixture-tox",
   "name": "混合物毒性（CA / IA）",
-  "summary": "联合暴露预测：浓度加和（CA）、独立作用（IA）、TU 判定与偏差比 MDR",
+  "summary": "二项剂量响应与 LC50。联合暴露预测：浓度加和（CA）、独立作用（IA）、TU 判定与偏差比 MDR",
   "type": "snippets",
   "env": null,
   "purpose": "analysis",
@@ -43,6 +43,7 @@
   "license": "MIT",
   "docs": "docs.md",
   "templates": [
+    "templates/tox_response.py",
     "templates/mixture_ca_ia.py"
   ],
   "requires_review": false,

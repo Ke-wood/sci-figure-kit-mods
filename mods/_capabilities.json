@@ -1,0 +1,1402 @@
+{
+  "schema": 1,
+  "id": "p2.5-mod-capabilities",
+  "authoritative_repo": "sci-figure-kit-mods",
+  "baseline_commit": "1493a4c",
+  "baseline_date": "2026-12-29",
+  "record_policy": {
+    "historical": "既有文档、评审和测试脚本中的运行结论均标记 historical=true，仅代表其记录日期，不等同于本次重新执行。",
+    "current": "仅将本次实际执行成功的命令标记 historical=false 且 verified=true。",
+    "no_network": "本次盘查不重新访问上游，也不启动 Prism、SPSS、GROBID 或在线 STRING。"
+  },
+  "repo_changes": {
+    "1493a4c": {
+      "date": "2026-12-29",
+      "subject": "Decouple raw observations, boxes, columns, center markers and error bars"
+    },
+    "ede0c42": {
+      "date": "2026-12-28",
+      "subject": "Add offline GMT enrichment and preranked GSEA from expression statistics"
+    },
+    "c5c9ad0": {
+      "date": "2026-12-28",
+      "subject": "Support paired condition labels and optional vector output for desktop analysis"
+    },
+    "87f1aeb": {
+      "date": "2026-12-28",
+      "subject": "Fit independent expression contrasts with DESeq2, edgeR QL and limma and preserve adjusted results"
+    },
+    "0ec3b00": {
+      "date": "2026-12-28",
+      "subject": "Unify interval plots and improve all five local Mods with offline analysis, bounds and examples"
+    },
+    "801a4ec": {
+      "date": "2026-12-27",
+      "subject": "feat: verify SHAP splits, retain dose labels, seed resampling and require adjusted values"
+    },
+    "8393c36": {
+      "date": "2026-12-27",
+      "subject": "feat: separate statistical results, validate group comparisons, regression and LL.4 interchange"
+    },
+    "f8414a9": {
+      "date": "2026-12-27",
+      "subject": "feat: default to explicit uncertainty annotations and distinguish unsupported estimates"
+    },
+    "1c1d05f": {
+      "date": "2026-12-26",
+      "subject": "feat: curate 23 extensions with domains, fix provenance, licensing and raincloud example"
+    }
+  },
+  "capabilities": [
+    {
+      "id": "general-stat-figures",
+      "title": "常规统计分析与科研图形",
+      "decision": "retain-layered-entries",
+      "default_entry": "mods/sci-figure/docs.md",
+      "members": [
+        "ggpubfigs",
+        "icarus-figures",
+        "sci-figure"
+      ],
+      "dedupe_scope": "工作台通用路径优先 sci-figure；R 对照与期刊主题保留 ggpubfigs，特色图型保留 icarus-figures。",
+      "replacement_entries": [
+        {
+          "from": "ggpubfigs 的配对分析",
+          "to": "mods/sci-figure/templates/paired_effect.py",
+          "scope": "需要统一 Python 配对入口时使用；R 入口保留。"
+        },
+        {
+          "from": "icarus-figures 的常规雨云图",
+          "to": "mods/sci-figure/templates/group_effects.py",
+          "scope": "常规雨云与分布展示；paperfig 特色图型仍用 icarus-figures。"
+        }
+      ]
+    },
+    {
+      "id": "palette-categorical",
+      "title": "分类色板与色觉检查",
+      "decision": "dedupe-by-color-and-intent",
+      "default_entry": "mods/khroma/docs.md",
+      "members": [
+        "colorcet",
+        "ggpubfigs",
+        "khroma",
+        "palettable",
+        "paletteer"
+      ],
+      "dedupe_scope": "相同色值不重复登记为能力；按 R/Python 环境、来源与色觉检查需求保留入口。",
+      "replacement_entries": [
+        {
+          "from": "palettable 与 paletteer 重复的 ColorBrewer 色序",
+          "to": "mods/paletteer/docs.md",
+          "scope": "R 侧按来源检索；Python 无 paletteer 环境时继续用 palettable。"
+        }
+      ]
+    },
+    {
+      "id": "palette-continuous",
+      "title": "连续与发散色图",
+      "decision": "dedupe-by-color-and-intent",
+      "default_entry": "mods/colorcet/docs.md",
+      "members": [
+        "colorcet",
+        "khroma",
+        "palettable",
+        "paletteer"
+      ],
+      "dedupe_scope": "matplotlib 连续色图默认 colorcet；R 侧由 khroma 或 paletteer 提供。",
+      "replacement_entries": []
+    },
+    {
+      "id": "dose-response",
+      "title": "剂量反应与有效剂量",
+      "decision": "retain-model-and-bridge",
+      "default_entry": "mods/drc/templates/dose_response.R",
+      "members": [
+        "drc",
+        "prism",
+        "spss"
+      ],
+      "dedupe_scope": "新连续剂量反应默认 drc；Prism 与 SPSS 保留原生文件、模板和软件结果读取。",
+      "replacement_entries": [
+        {
+          "from": "Prism 模板中的新增连续剂量反应拟合",
+          "to": "mods/drc/templates/dose_response.R",
+          "scope": "仅用于新拟合；必须交付 Prism 原生工程时仍走 prism。"
+        }
+      ]
+    },
+    {
+      "id": "growth-curves",
+      "title": "生长曲线",
+      "decision": "single-entry",
+      "default_entry": "mods/growthcurver/templates/growth_curve.R",
+      "members": [
+        "growthcurver"
+      ],
+      "dedupe_scope": "logistic 与 Gompertz 拟合统一由 growthcurver 提供。",
+      "replacement_entries": []
+    },
+    {
+      "id": "mixture-toxicity",
+      "title": "混合暴露毒性",
+      "decision": "single-entry",
+      "default_entry": "mods/mixture-tox/templates/mixture_ca_ia.py",
+      "members": [
+        "mixture-tox"
+      ],
+      "dedupe_scope": "CA、IA、TU 和实测 EC50 区间由 mixture-tox 提供。",
+      "replacement_entries": []
+    },
+    {
+      "id": "species-sensitivity",
+      "title": "物种敏感度分布",
+      "decision": "single-entry",
+      "default_entry": "mods/ssdtools/templates/ssd_hc5.R",
+      "members": [
+        "ssdtools"
+      ],
+      "dedupe_scope": "多分布加权 SSD 与 HC5 由 ssdtools 提供。",
+      "replacement_entries": []
+    },
+    {
+      "id": "differential-expression",
+      "title": "批量转录组差异表达",
+      "decision": "retain-statistical-premises",
+      "default_entry": "mods/sci-figure/templates/expression_stats.py",
+      "members": [
+        "limma",
+        "pydeseq2",
+        "sci-figure"
+      ],
+      "dedupe_scope": "工作台统一入口是 sci-figure；Python 原始计数保留 pydeseq2，芯片与复杂线性模型保留 limma。",
+      "replacement_entries": [
+        {
+          "from": "pydeseq2 的独立 Python 差异分析",
+          "to": "mods/sci-figure/templates/expression_stats.py",
+          "scope": "需要工作台统一输出时使用；该入口经 R 后端运行模型，保留 pydeseq2 作为 Python 独立路径。"
+        },
+        {
+          "from": "limma 的通用表达对比",
+          "to": "mods/sci-figure/templates/expression_stats.py",
+          "scope": "工作台集成路径；专门芯片或复杂设计仍直接使用 limma。"
+        }
+      ]
+    },
+    {
+      "id": "pathway-enrichment",
+      "title": "通路与基因集富集",
+      "decision": "retain-by-ecosystem",
+      "default_entry": "mods/enrichment-gseapy/templates/pathway_stats.py",
+      "members": [
+        "clusterprofiler",
+        "enrichment-gseapy",
+        "sci-figure"
+      ],
+      "dedupe_scope": "离线 GMT 的 Python 路径以 enrichment-gseapy 为主；R 注释库标准接口保留 clusterprofiler，sci-figure 负责结果图。",
+      "replacement_entries": [
+        {
+          "from": "clusterprofiler 的离线 Python GMT 需求",
+          "to": "mods/enrichment-gseapy/templates/pathway_stats.py",
+          "scope": "无注释库或需离线复验时；依赖 GO/KEGG 注释库的 R 分析仍用 clusterprofiler。"
+        }
+      ]
+    },
+    {
+      "id": "coexpression-network",
+      "title": "共表达网络",
+      "decision": "single-entry",
+      "default_entry": "mods/wgcna/docs.md",
+      "members": [
+        "wgcna"
+      ],
+      "dedupe_scope": "共表达模块与模块-性状关联由 WGCNA 提供。",
+      "replacement_entries": []
+    },
+    {
+      "id": "ppi-network",
+      "title": "蛋白互作网络",
+      "decision": "single-entry",
+      "default_entry": "mods/network-tox/templates/ppi_network.py",
+      "members": [
+        "network-tox"
+      ],
+      "dedupe_scope": "离线边表与手选 STRING 入口由 network-tox 提供。",
+      "replacement_entries": []
+    },
+    {
+      "id": "somatic-mutation",
+      "title": "体细胞突变景观",
+      "decision": "single-entry",
+      "default_entry": "mods/maftools/templates/oncoplot.R",
+      "members": [
+        "maftools"
+      ],
+      "dedupe_scope": "MAF 解析与突变景观由 maftools 提供。",
+      "replacement_entries": []
+    },
+    {
+      "id": "prediction-calibration",
+      "title": "预测模型与校准",
+      "decision": "retain-distinct-methods",
+      "default_entry": null,
+      "members": [
+        "rms",
+        "sci-figure"
+      ],
+      "dedupe_scope": "rms 保留 nomogram 与临床模型；sci-figure 保留分层交叉验证与 Logistic 校准，二者不互相覆盖。",
+      "replacement_entries": [
+        {
+          "from": "rms 的通用 Logistic 样本外校准",
+          "to": "mods/sci-figure/templates/logistic_validation.py",
+          "scope": "只替代 Logistic 校准入口；nomogram 与 Cox 模型继续用 rms。"
+        }
+      ]
+    },
+    {
+      "id": "model-explanation",
+      "title": "模型解释",
+      "decision": "single-entry",
+      "default_entry": "mods/shap/templates/shap_explain.py",
+      "members": [
+        "shap"
+      ],
+      "dedupe_scope": "SHAP 归因由 shap 提供，不替代校准或因果推断。",
+      "replacement_entries": []
+    },
+    {
+      "id": "external-prism",
+      "title": "Prism 原生工程桥",
+      "decision": "single-entry",
+      "default_entry": "mods/prism/docs.md",
+      "members": [
+        "prism"
+      ],
+      "dedupe_scope": "原生 Prism 模板执行与结果提取保留在 prism。",
+      "replacement_entries": []
+    },
+    {
+      "id": "external-spss",
+      "title": "SPSS 原生作业桥",
+      "decision": "single-entry",
+      "default_entry": "mods/spss/docs.md",
+      "members": [
+        "spss"
+      ],
+      "dedupe_scope": "原生 SPSS 生产作业、进程内 Python 与 OXML 读取保留在 spss。",
+      "replacement_entries": []
+    },
+    {
+      "id": "pdf-metadata",
+      "title": "PDF 结构化元数据",
+      "decision": "single-entry",
+      "default_entry": "mods/grobid-bridge/templates/extract_corpus.py",
+      "members": [
+        "grobid-bridge"
+      ],
+      "dedupe_scope": "GROBID 服务桥按实验性手选维护。",
+      "replacement_entries": []
+    },
+    {
+      "id": "interval-rendering",
+      "title": "区间结果统一绘图",
+      "decision": "shared-renderer",
+      "default_entry": "mods/sci-figure/templates/interval_plot.py",
+      "members": [
+        "enrichment-gseapy",
+        "mixture-tox",
+        "network-tox",
+        "prism",
+        "sci-figure",
+        "spss"
+      ],
+      "dedupe_scope": "五个本地适配器只负责分析并导出 intervals.csv，统一由 sci-figure/interval_plot.py 出图。",
+      "replacement_entries": [
+        {
+          "from": "五个本地 Mod 各自的区间图",
+          "to": "mods/sci-figure/templates/interval_plot.py",
+          "scope": "统一 intervals.csv 契约与 PNG/PDF/SVG 输出；原分析入口保留。"
+        }
+      ]
+    }
+  ],
+  "mods": {
+    "clusterprofiler": {
+      "manifest": "mods/clusterprofiler/mod.json",
+      "docs": "mods/clusterprofiler/docs.md",
+      "task_group": "表达与富集",
+      "capabilities": [
+        "pathway-enrichment"
+      ],
+      "overlap_with": [
+        "enrichment-gseapy",
+        "sci-figure"
+      ],
+      "retained": true,
+      "retain_reason": "保留 R 注释库、KEGG 与 Bioconductor 标准接口。",
+      "canonical_entry": "mods/clusterprofiler/docs.md",
+      "replacement_entries": [
+        {
+          "entry": "mods/enrichment-gseapy/templates/pathway_stats.py",
+          "scope": "离线 GMT 的 Python 路径；不替代 R 注释库路线。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "1c1d05f",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "4.20.3",
+          "available": "4.22.1",
+          "action": "跨 Bioconductor 系列更新，先在隔离环境比对。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-static",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "命名空间 75 个导出；P1 未验证分析结果。",
+          "reproducible_checks": []
+        }
+      ]
+    },
+    "colorcet": {
+      "manifest": "mods/colorcet/mod.json",
+      "docs": "mods/colorcet/docs.md",
+      "task_group": "配色",
+      "capabilities": [
+        "palette-categorical",
+        "palette-continuous"
+      ],
+      "overlap_with": [
+        "ggpubfigs",
+        "khroma",
+        "palettable",
+        "paletteer"
+      ],
+      "retained": true,
+      "retain_reason": "保留 Python 连续感知均匀色图与多类别色图。",
+      "canonical_entry": "mods/colorcet/docs.md",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "1c1d05f",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "3.2.1",
+          "available": "3.2.1",
+          "action": "冻结已验证版本，不自动升级。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "fire、batlow、viridis 各取 32 色完成亮度与色值核对。",
+          "reproducible_checks": []
+        }
+      ]
+    },
+    "drc": {
+      "manifest": "mods/drc/mod.json",
+      "docs": "mods/drc/docs.md",
+      "task_group": "剂量、生长与毒性",
+      "capabilities": [
+        "dose-response"
+      ],
+      "overlap_with": [
+        "prism",
+        "spss"
+      ],
+      "retained": true,
+      "retain_reason": "保留 4PL/3PL、hormesis、ED/EC 与参数区间标准实现。",
+      "canonical_entry": "mods/drc/templates/dose_response.R",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "8393c36",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "4.0-0",
+          "available": "4.0-0",
+          "action": "冻结已验证版本，保留 ED 水平与 PDF/哈希输出约定。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "合成曲线中点设为 3，回算 2.99895；模板另有 PDF 与输入摘要断言。",
+          "reproducible_checks": [
+            "scripts/check_r_templates.py"
+          ]
+        }
+      ]
+    },
+    "enrichment-gseapy": {
+      "manifest": "mods/enrichment-gseapy/mod.json",
+      "docs": "mods/enrichment-gseapy/docs.md",
+      "task_group": "表达与富集",
+      "capabilities": [
+        "interval-rendering",
+        "pathway-enrichment"
+      ],
+      "overlap_with": [
+        "clusterprofiler",
+        "mixture-tox",
+        "network-tox",
+        "prism",
+        "sci-figure",
+        "spss"
+      ],
+      "retained": true,
+      "retain_reason": "保留离线 ORA、Preranked GSEA、GMT 上限与条件优势比精确区间。",
+      "canonical_entry": "mods/enrichment-gseapy/templates/pathway_stats.py",
+      "replacement_entries": [
+        {
+          "entry": "mods/sci-figure/templates/interval_plot.py",
+          "scope": "intervals.csv 统一绘图；分析仍由 enrichment-gseapy 执行。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "ede0c42",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "GSEApy 1.3.1",
+          "available": "1.3.2",
+          "action": "模板逻辑与 GSEApy 升级分开，升级前复核背景集与结果契约。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "离线抽象集合两行用例通过；禁止把原始 P 当作 FDR。",
+          "reproducible_checks": [
+            "scripts/check_ora.py",
+            "scripts/check_pathway.py"
+          ]
+        },
+        {
+          "historical": false,
+          "verified": true,
+          "level": "reproducible-check",
+          "source": "scripts/check_intervals.py",
+          "record_date": "2026-12-29",
+          "summary": "本次执行覆盖离线 ORA 条件优势比区间及共享区间图输出。",
+          "command": "<figkit-python> -B scripts/check_intervals.py",
+          "reproducible_checks": [
+            "scripts/check_intervals.py"
+          ]
+        }
+      ]
+    },
+    "ggpubfigs": {
+      "manifest": "mods/ggpubfigs/mod.json",
+      "docs": "mods/ggpubfigs/docs.md",
+      "task_group": "统计与出图",
+      "capabilities": [
+        "general-stat-figures",
+        "palette-categorical"
+      ],
+      "overlap_with": [
+        "colorcet",
+        "icarus-figures",
+        "khroma",
+        "palettable",
+        "paletteer",
+        "sci-figure"
+      ],
+      "retained": true,
+      "retain_reason": "保留 R 期刊主题、色盲色板和 base R 配对对照。",
+      "canonical_entry": "mods/ggpubfigs/templates/paired-effect.R",
+      "replacement_entries": [
+        {
+          "entry": "mods/sci-figure/templates/paired_effect.py",
+          "scope": "Python 统一配对入口；保留原 R 入口。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "c5c9ad0",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "1.1.4",
+          "available": "v1.1.4 标签；仓库有后续提交",
+          "action": "不按仓库推送自动换版，先比 exact 色值。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "wong_eight 实取末色为黑，与工作台末色灰不同；配对 R 模板已按同口径输出。",
+          "reproducible_checks": [
+            "scripts/check_effects.py"
+          ]
+        }
+      ]
+    },
+    "grobid-bridge": {
+      "manifest": "mods/grobid-bridge/mod.json",
+      "docs": "mods/grobid-bridge/docs.md",
+      "task_group": "外部工具",
+      "capabilities": [
+        "pdf-metadata"
+      ],
+      "overlap_with": [],
+      "retained": true,
+      "retain_reason": "保留实验性 PDF→TEI 书目标结构化入口，默认不安装。",
+      "canonical_entry": "mods/grobid-bridge/templates/extract_corpus.py",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "1c1d05f",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "未安装",
+          "available": "0.2.2",
+          "action": "服务和客户端均未验证，继续实验区手选。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-partial",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "合成 TEI 标题提取通过；GROBID 服务与客户端联调未验证。",
+          "reproducible_checks": []
+        }
+      ]
+    },
+    "growthcurver": {
+      "manifest": "mods/growthcurver/mod.json",
+      "docs": "mods/growthcurver/docs.md",
+      "task_group": "剂量、生长与毒性",
+      "capabilities": [
+        "growth-curves"
+      ],
+      "overlap_with": [],
+      "retained": true,
+      "retain_reason": "保留 logistic、Gompertz、r、代时和 AUC 专用实现。",
+      "canonical_entry": "mods/growthcurver/templates/growth_curve.R",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "f8414a9",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "0.3.1",
+          "available": "0.3.1",
+          "action": "冻结已测版本，保留 scipy 回退说明。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "mods/growthcurver/docs.md",
+          "record_date": "2026-11-23",
+          "summary": "两样本合成数据完成 logistic 与回退路径核对；参数回收通过。",
+          "reproducible_checks": [
+            "scripts/check_growth.py"
+          ]
+        }
+      ]
+    },
+    "icarus-figures": {
+      "manifest": "mods/icarus-figures/mod.json",
+      "docs": "mods/icarus-figures/docs.md",
+      "task_group": "统计与出图",
+      "capabilities": [
+        "general-stat-figures"
+      ],
+      "overlap_with": [
+        "ggpubfigs",
+        "sci-figure"
+      ],
+      "retained": true,
+      "retain_reason": "保留隔离 omicverse 环境中的 paperfig 特色图型。",
+      "canonical_entry": "mods/icarus-figures/docs.md",
+      "replacement_entries": [
+        {
+          "entry": "mods/sci-figure/templates/group_effects.py",
+          "scope": "常规雨云与分布图；特色图型继续使用 paperfig。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "1c1d05f",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "paperfig 0.6.0",
+          "available": "0bcaa40 与 HEAD 一致",
+          "action": "禁止改用 PyPI 同名的 sekika/paperfig。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "旧三位置参数 raincloud 报错；分组字典调用成功。",
+          "reproducible_checks": []
+        }
+      ]
+    },
+    "khroma": {
+      "manifest": "mods/khroma/mod.json",
+      "docs": "mods/khroma/docs.md",
+      "task_group": "配色",
+      "capabilities": [
+        "palette-categorical",
+        "palette-continuous"
+      ],
+      "overlap_with": [
+        "colorcet",
+        "ggpubfigs",
+        "palettable",
+        "paletteer"
+      ],
+      "retained": true,
+      "retain_reason": "保留 Tol 分类方案、感知均匀色图和色觉模拟。",
+      "canonical_entry": "mods/khroma/docs.md",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "1c1d05f",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "1.17.0",
+          "available": "1.17.0",
+          "action": "冻结已验证版本；色觉模拟可与 colorspace 对照。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "bright 六色实取完成，分类色板可用于预览。",
+          "reproducible_checks": []
+        }
+      ]
+    },
+    "limma": {
+      "manifest": "mods/limma/mod.json",
+      "docs": "mods/limma/docs.md",
+      "task_group": "表达与富集",
+      "capabilities": [
+        "differential-expression"
+      ],
+      "overlap_with": [
+        "pydeseq2",
+        "sci-figure"
+      ],
+      "retained": true,
+      "retain_reason": "保留芯片、复杂设计和 limma-voom/eBayes 统计前提。",
+      "canonical_entry": "mods/limma/docs.md",
+      "replacement_entries": [
+        {
+          "entry": "mods/sci-figure/templates/expression_stats.py",
+          "scope": "工作台统一表达对比；专门线性模型仍直接用 limma。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "87f1aeb",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "3.68.5",
+          "available": "4.0.1",
+          "action": "跨 Bioconductor 主版不自动升级，先做隔离迁移。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "合成线性矩阵斜率 4；后续独立对比模板已有回归脚本。",
+          "reproducible_checks": [
+            "scripts/check_expression.py",
+            "scripts/check_multigroup.py"
+          ]
+        }
+      ]
+    },
+    "maftools": {
+      "manifest": "mods/maftools/mod.json",
+      "docs": "mods/maftools/docs.md",
+      "task_group": "网络与突变",
+      "capabilities": [
+        "somatic-mutation"
+      ],
+      "overlap_with": [],
+      "retained": true,
+      "retain_reason": "保留 MAF 解析、oncoplot、lollipop、TiTv 与突变负荷。",
+      "canonical_entry": "mods/maftools/templates/oncoplot.R",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "1c1d05f",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "2.28.0",
+          "available": "2.30.0",
+          "action": "先安装增量与真实数据验证，跨系列更新需复核。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "mods/maftools/docs.md",
+          "record_date": "2026-11-23",
+          "summary": "自带 tcga_laml 示例完成模板运行；P1 同时注明尚未验证用户真实数据。",
+          "reproducible_checks": [
+            "mods/maftools/templates/oncoplot.R"
+          ]
+        }
+      ]
+    },
+    "mixture-tox": {
+      "manifest": "mods/mixture-tox/mod.json",
+      "docs": "mods/mixture-tox/docs.md",
+      "task_group": "剂量、生长与毒性",
+      "capabilities": [
+        "interval-rendering",
+        "mixture-toxicity"
+      ],
+      "overlap_with": [
+        "enrichment-gseapy",
+        "network-tox",
+        "prism",
+        "sci-figure",
+        "spss"
+      ],
+      "retained": true,
+      "retain_reason": "保留 CA/IA、TU、MDR 与实测 EC50 对数尺度 t 区间。",
+      "canonical_entry": "mods/mixture-tox/templates/mixture_ca_ia.py",
+      "replacement_entries": [
+        {
+          "entry": "mods/sci-figure/templates/interval_plot.py",
+          "scope": "intervals.csv 统一绘图；分析仍由 mixture-tox 执行。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "0ec3b00",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "local",
+          "available": "无上游",
+          "action": "本地维护；旧版不可达目标结论需按新校验复算。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "解析解与比例测试通过；后续新增实测重复 EC50 几何均值区间。",
+          "reproducible_checks": [
+            "scripts/check_mixture.py"
+          ]
+        },
+        {
+          "historical": false,
+          "verified": true,
+          "level": "reproducible-check",
+          "source": "scripts/check_intervals.py",
+          "record_date": "2026-12-29",
+          "summary": "本次执行覆盖三重复 EC50 几何均值、对数区间与共享绘图。",
+          "command": "<figkit-python> -B scripts/check_intervals.py",
+          "reproducible_checks": [
+            "scripts/check_intervals.py"
+          ]
+        }
+      ]
+    },
+    "network-tox": {
+      "manifest": "mods/network-tox/mod.json",
+      "docs": "mods/network-tox/docs.md",
+      "task_group": "网络与突变",
+      "capabilities": [
+        "interval-rendering",
+        "ppi-network"
+      ],
+      "overlap_with": [
+        "enrichment-gseapy",
+        "mixture-tox",
+        "prism",
+        "sci-figure",
+        "spss"
+      ],
+      "retained": true,
+      "retain_reason": "保留手选 STRING 与离线边表、去重和阈值敏感性输出。",
+      "canonical_entry": "mods/network-tox/templates/ppi_network.py",
+      "replacement_entries": [
+        {
+          "entry": "mods/sci-figure/templates/interval_plot.py",
+          "scope": "敏感性 intervals.csv 统一绘图；网络计算仍由 network-tox 执行。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "0ec3b00",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "NetworkX 3.7",
+          "available": "NetworkX 3.7",
+          "action": "保持手选入口，不在本次发起 STRING 查询。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-static",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "P1 仅核对代码与依赖，未外发数据；后续增加离线边表路径。",
+          "reproducible_checks": []
+        },
+        {
+          "historical": false,
+          "verified": true,
+          "level": "reproducible-check",
+          "source": "scripts/check_intervals.py",
+          "record_date": "2026-12-29",
+          "summary": "本次执行覆盖离线边表去重、阈值敏感性、输入 SHA-256 与共享绘图。",
+          "command": "<figkit-python> -B scripts/check_intervals.py",
+          "reproducible_checks": [
+            "scripts/check_intervals.py"
+          ]
+        }
+      ]
+    },
+    "palettable": {
+      "manifest": "mods/palettable/mod.json",
+      "docs": "mods/palettable/docs.md",
+      "task_group": "配色",
+      "capabilities": [
+        "palette-categorical",
+        "palette-continuous"
+      ],
+      "overlap_with": [
+        "colorcet",
+        "ggpubfigs",
+        "khroma",
+        "paletteer"
+      ],
+      "retained": true,
+      "retain_reason": "保留 Python 固定色表、ColorBrewer 与 matplotlib 色图访问。",
+      "canonical_entry": "mods/palettable/docs.md",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "1c1d05f",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "3.3.3",
+          "available": "3.3.3（2023 发布）",
+          "action": "保留 Python 访问，清单旧仓库地址按 404 记录，不自动升级。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "Set2 八色与 paletteer 一致，重复色值在能力层折叠。",
+          "reproducible_checks": []
+        }
+      ]
+    },
+    "paletteer": {
+      "manifest": "mods/paletteer/mod.json",
+      "docs": "mods/paletteer/docs.md",
+      "task_group": "配色",
+      "capabilities": [
+        "palette-categorical",
+        "palette-continuous"
+      ],
+      "overlap_with": [
+        "colorcet",
+        "ggpubfigs",
+        "khroma",
+        "palettable"
+      ],
+      "retained": true,
+      "retain_reason": "保留 R 跨库色板检索与来源名解析。",
+      "canonical_entry": "mods/paletteer/docs.md",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "1c1d05f",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "1.7.0",
+          "available": "1.7.1",
+          "action": "升级前逐色比对，避免改变旧图；清单许可与包不符待修正。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "Set2 八色与 palettable 一致；R 聚合查询可用。",
+          "reproducible_checks": []
+        }
+      ]
+    },
+    "prism": {
+      "manifest": "mods/prism/mod.json",
+      "docs": "mods/prism/docs.md",
+      "task_group": "外部工具",
+      "capabilities": [
+        "dose-response",
+        "external-prism",
+        "interval-rendering"
+      ],
+      "overlap_with": [
+        "drc",
+        "enrichment-gseapy",
+        "mixture-tox",
+        "network-tox",
+        "sci-figure",
+        "spss"
+      ],
+      "retained": true,
+      "retain_reason": "保留 Prism 模板、PZC 执行、results.json 解析与商业软件边界。",
+      "canonical_entry": "mods/prism/docs.md",
+      "replacement_entries": [
+        {
+          "entry": "mods/prism/templates/prism_analyze.py",
+          "scope": "已有 results.json 离线提取区间；保留原生模板执行入口。",
+          "preserves_original": true
+        },
+        {
+          "entry": "mods/sci-figure/templates/interval_plot.py",
+          "scope": "Prism 导出的 intervals.csv 统一绘图。",
+          "preserves_original": true
+        },
+        {
+          "entry": "mods/drc/templates/dose_response.R",
+          "scope": "新连续剂量反应拟合可用 drc；必须交付 Prism 工程时保留原路线。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "0ec3b00",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "Prism 10.6.1",
+          "available": "无上游包",
+          "action": "保留解析器与原生桥，本次不启动商业程序。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "mods/_RESEARCH-prism-spss-2026-11.md",
+          "record_date": "2026-11-12",
+          "summary": "历史运行记录显示 PZC 注入、重算与导出 rc=0；P1 复核合成 JSON 解析。",
+          "reproducible_checks": []
+        },
+        {
+          "historical": false,
+          "verified": true,
+          "level": "reproducible-check",
+          "source": "scripts/check_intervals.py",
+          "record_date": "2026-12-29",
+          "summary": "本次离线执行从合成 results.json 提取均值差区间并接入共享绘图，未启动 Prism。",
+          "command": "<figkit-python> -B scripts/check_intervals.py",
+          "reproducible_checks": [
+            "scripts/check_intervals.py"
+          ]
+        }
+      ]
+    },
+    "pydeseq2": {
+      "manifest": "mods/pydeseq2/mod.json",
+      "docs": "mods/pydeseq2/docs.md",
+      "task_group": "表达与富集",
+      "capabilities": [
+        "differential-expression"
+      ],
+      "overlap_with": [
+        "limma",
+        "sci-figure"
+      ],
+      "retained": true,
+      "retain_reason": "保留 Python 原始计数负二项 GLM 与 LFC 收缩路径。",
+      "canonical_entry": "mods/pydeseq2/docs.md",
+      "replacement_entries": [
+        {
+          "entry": "mods/sci-figure/templates/expression_stats.py",
+          "scope": "工作台统一表达入口；独立 Python/PyDESeq2 路径不删除。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "1c1d05f",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "0.5.4",
+          "available": "0.7.0",
+          "action": "跨版本先隔离解析依赖与结果契约，不直接改共享环境。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-partial",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "P1 复核为仅导入；docs 早期记载合成数据 40/40，真阳性口径未在本次重跑。",
+          "reproducible_checks": []
+        }
+      ]
+    },
+    "rms": {
+      "manifest": "mods/rms/mod.json",
+      "docs": "mods/rms/docs.md",
+      "task_group": "预测与解释",
+      "capabilities": [
+        "prediction-calibration"
+      ],
+      "overlap_with": [
+        "sci-figure"
+      ],
+      "retained": true,
+      "retain_reason": "保留 nomogram、Cox 校准与临床预测模型标准输出。",
+      "canonical_entry": "mods/rms/templates/nomogram.R",
+      "replacement_entries": [
+        {
+          "entry": "mods/sci-figure/templates/logistic_validation.py",
+          "scope": "仅通用 Logistic 分层样本外校准；nomogram 与 Cox 模型不替代。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "801a4ec",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "8.2-1",
+          "available": "8.3-0",
+          "action": "先在隔离副本比较系数与预测，固定自助抽样种子。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "内置 213 行演示完成拟合与校准；模板已有种子和运行摘要。",
+          "reproducible_checks": [
+            "scripts/check_r_templates.py"
+          ]
+        }
+      ]
+    },
+    "sci-figure": {
+      "manifest": "mods/sci-figure/mod.json",
+      "docs": "mods/sci-figure/docs.md",
+      "task_group": "统计与出图",
+      "capabilities": [
+        "differential-expression",
+        "general-stat-figures",
+        "interval-rendering",
+        "pathway-enrichment",
+        "prediction-calibration"
+      ],
+      "overlap_with": [
+        "clusterprofiler",
+        "enrichment-gseapy",
+        "ggpubfigs",
+        "icarus-figures",
+        "limma",
+        "mixture-tox",
+        "network-tox",
+        "prism",
+        "pydeseq2",
+        "rms",
+        "spss"
+      ],
+      "retained": true,
+      "retain_reason": "保留本地分析模板、统一接口、输出契约和矢量排版能力，禁止上游覆盖。",
+      "canonical_entry": "mods/sci-figure/docs.md",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "1493a4c",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "a44fbca",
+          "available": "a44fbca 与 HEAD 一致",
+          "action": "本地改良模板独立维护，不直接跟随上游覆盖。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "P0 两模板编辑和撤销哈希通过；独立组、表达、ROC、生存、回归等后续脚本持续加入。",
+          "reproducible_checks": [
+            "scripts/check_effects.py",
+            "scripts/check_expression.py",
+            "scripts/check_multigroup.py",
+            "scripts/check_views.py",
+            "scripts/check_uncertainty.py"
+          ]
+        },
+        {
+          "historical": false,
+          "verified": true,
+          "level": "reproducible-check",
+          "source": "scripts/check_intervals.py",
+          "record_date": "2026-12-29",
+          "summary": "本次执行覆盖 interval_plot 的输入校验与 PNG/PDF 输出。",
+          "command": "<figkit-python> -B scripts/check_intervals.py",
+          "reproducible_checks": [
+            "scripts/check_intervals.py"
+          ]
+        }
+      ]
+    },
+    "shap": {
+      "manifest": "mods/shap/mod.json",
+      "docs": "mods/shap/docs.md",
+      "task_group": "预测与解释",
+      "capabilities": [
+        "model-explanation"
+      ],
+      "overlap_with": [],
+      "retained": true,
+      "retain_reason": "保留模型归因与显式分类、留出集解释接口。",
+      "canonical_entry": "mods/shap/templates/shap_explain.py",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "801a4ec",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "0.54.1",
+          "available": "0.54.1",
+          "action": "冻结已验证版本，保留旧回归入口。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "442 行演示成功；后续补充显式类别、留出集与回归测试。",
+          "reproducible_checks": [
+            "scripts/check_shap.py"
+          ]
+        }
+      ]
+    },
+    "spss": {
+      "manifest": "mods/spss/mod.json",
+      "docs": "mods/spss/docs.md",
+      "task_group": "外部工具",
+      "capabilities": [
+        "dose-response",
+        "external-spss",
+        "interval-rendering"
+      ],
+      "overlap_with": [
+        "drc",
+        "enrichment-gseapy",
+        "mixture-tox",
+        "network-tox",
+        "prism",
+        "sci-figure"
+      ],
+      "retained": true,
+      "retain_reason": "保留 SPSS 生产作业、进程内 Python、OXML 全精度读取与原生语法目录。",
+      "canonical_entry": "mods/spss/docs.md",
+      "replacement_entries": [
+        {
+          "entry": "mods/spss/templates/spss_ooxml.py",
+          "scope": "已有 OXML 离线提取 LC/EC 区间；不启动 SPSS。",
+          "preserves_original": true
+        },
+        {
+          "entry": "mods/sci-figure/templates/interval_plot.py",
+          "scope": "SPSS 导出 intervals.csv 统一绘图。",
+          "preserves_original": true
+        }
+      ],
+      "update": {
+        "repo_last_change": "0ec3b00",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "SPSS 27.0.1",
+          "available": "无上游包",
+          "action": "保留解析器和生产作业接口，本次不启动商业程序。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "mods/_RESEARCH-prism-spss-2026-11.md",
+          "record_date": "2026-11-12",
+          "summary": "历史运行记录为 PROBIT 生产作业 rc=0，OXML 读取 LC50=0.10196、CI [0.03509, 0.18625]。",
+          "reproducible_checks": []
+        },
+        {
+          "historical": false,
+          "verified": true,
+          "level": "reproducible-check",
+          "source": "scripts/check_intervals.py",
+          "record_date": "2026-12-29",
+          "summary": "本次仅离线验证合成 OXML 的置信限度提取与共享绘图，未启动 SPSS。",
+          "command": "<figkit-python> -B scripts/check_intervals.py",
+          "reproducible_checks": [
+            "scripts/check_intervals.py"
+          ]
+        }
+      ]
+    },
+    "ssdtools": {
+      "manifest": "mods/ssdtools/mod.json",
+      "docs": "mods/ssdtools/docs.md",
+      "task_group": "剂量、生长与毒性",
+      "capabilities": [
+        "species-sensitivity"
+      ],
+      "overlap_with": [],
+      "retained": true,
+      "retain_reason": "保留多分布加权 SSD、HC5、PNEC 与输入摘要。",
+      "canonical_entry": "mods/ssdtools/templates/ssd_hc5.R",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "f8414a9",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "2.7.0",
+          "available": "2.7.0",
+          "action": "冻结已验证版本，保留随机种子、单位与非法参数校验。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "18 行模拟数据生成区间和图；模板后续补充种子与输入摘要。",
+          "reproducible_checks": []
+        }
+      ]
+    },
+    "wgcna": {
+      "manifest": "mods/wgcna/mod.json",
+      "docs": "mods/wgcna/docs.md",
+      "task_group": "网络与突变",
+      "capabilities": [
+        "coexpression-network"
+      ],
+      "overlap_with": [],
+      "retained": true,
+      "retain_reason": "保留共表达模块划分、模块-性状关联和枢纽基因分析。",
+      "canonical_entry": "mods/wgcna/docs.md",
+      "replacement_entries": [],
+      "update": {
+        "repo_last_change": "1c1d05f",
+        "upstream_snapshot": {
+          "recorded_on": "2026-12-26",
+          "historical": true,
+          "local": "1.74",
+          "available": "1.74",
+          "action": "冻结已验证版本，样本至少 15 的提示保留。"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "historical": true,
+          "level": "historical-run",
+          "source": "P1-review.md",
+          "record_date": "2026-12-26",
+          "summary": "合成矩阵返回 6×6 结果。",
+          "reproducible_checks": []
+        }
+      ]
+    }
+  },
+  "historical_records": [
+    {
+      "id": "p1-review-2026-12-26",
+      "date": "2026-12-26",
+      "record": "P1-review.md",
+      "commit": "3988c47",
+      "status": "historical",
+      "summary": "23 项扩展的版本、许可、验证深度和保留/淘汰决策快照。"
+    },
+    {
+      "id": "p2.5-plan-2026-12-28",
+      "date": "2026-12-28",
+      "record": "P2.5-mods.md",
+      "commit": "8393c36",
+      "status": "historical",
+      "summary": "7 个入口分组、五个本地适配器与后续整合路线图。"
+    },
+    {
+      "id": "prism-spss-research-2026-11-12",
+      "date": "2026-11-12",
+      "record": "mods/_RESEARCH-prism-spss-2026-11.md",
+      "commit": null,
+      "status": "historical",
+      "summary": "Prism/SPSS 本地接口、只读与运行实测记录；明确区分实测、文档和未验证项。"
+    },
+    {
+      "id": "inventory-baseline-2026-12-29",
+      "date": "2026-12-29",
+      "record": "mods/_capabilities.json",
+      "commit": "1493a4c",
+      "status": "historical",
+      "summary": "本清单盘查起点的仓库提交；加入本文件之前的基线。"
+    }
+  ]
+}

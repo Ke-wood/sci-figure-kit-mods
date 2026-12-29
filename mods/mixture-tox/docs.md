@@ -67,3 +67,32 @@ IA 满足 (1+C/2)(1+C/8)=2，得 C=√41−5，约 1.403124。
 - 单组分曲线拟合（尤其 hormesis）→ `drc`；
 - 单物种多化合物 → 本 mod；
 - 多物种分布（同一化合物）→ `ssdtools`。
+
+## 模板：`templates/tox_response.py`
+
+独立二项浓度响应可调用 `run(source: Path, out: Path)`，也可从命令行运行。
+
+```powershell
+{root}/envs/figkit/Scripts/python.exe "<skill>/mods/mixture-tox/templates/tox_response.py" `
+    dose.csv results
+```
+
+输入 CSV 表头为 `dose,affected,total`。`dose` 必须是有限正数，`affected` 和
+`total` 必须是整数并满足 `0 <= affected <= total` 与 `total > 0`。每行按独立
+二项观察处理，模型为 `logit(p) = intercept + slope * ln(dose)`，要求
+`slope > 0`。少于两个不同剂量、常响应、完全或准完全分离、非正剂量和越界计数
+都会报错。
+
+LC50 按 `exp(-intercept / slope)` 计算。95% 区间在 `log(LC50)` 尺度用二项
+logistic GLM 的模型协方差和 delta method 求出 Wald 区间，再指数化，因此区间
+不要求对称。每行实测比例同时计算不作连续性校正的 Wilson score 95% 区间。
+曲线阴影是概率尺度上的逐点 95% Wald 带，不是同时覆盖带。
+
+输出包括 `figure.png`、`figure.pdf`、`figure.svg`、`results.json`、`lc50.csv`、
+`observed.csv` 和 `curve.csv`。PNG 为 300 dpi，PDF 嵌入 TrueType 字体，SVG
+保留可编辑文字。`results.json` 记录输入 SHA-256、模型参数、LC50 区间、实测
+Wilson 区间、拟合统计量和输出路径。
+
+离线数值校验可运行 `"<skill>/mods/scripts/check_tox_response.py"`。脚本用精确
+解析的 LC50 = 2 二项数据核对参数、协方差与区间，同时逐行核对 Wilson 区间、
+三类图件、命令行入口和无效输入拒绝。

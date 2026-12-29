@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "ssdtools",
   "name": "ssdtools",
-  "summary": "物种敏感度分布（SSD）：拟合多分布并加权，出 HC5 与 PNEC —— 生态毒理风险评估的标准工具",
+  "summary": "群落多样性与 Bootstrap 区间。物种敏感度分布（SSD）：拟合多分布并加权，出 HC5 与 PNEC —— 生态毒理风险评估的标准工具",
   "type": "rpkg",
   "env": "r",
   "purpose": "analysis",
@@ -39,6 +39,7 @@
   "license": "Apache-2.0",
   "docs": "docs.md",
   "templates": [
+    "templates/ecology_diversity.py",
     "templates/ssd_hc5.R"
   ],
   "requires_review": false,

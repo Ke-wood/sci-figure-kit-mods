@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "network-tox",
   "name": "网络毒理分析",
-  "summary": "毒物靶点 PPI 网络：STRING 取互作、networkx 算拓扑、排 hub 基因并导出 Cytoscape",
+  "summary": "离线加权网络与阈值敏感性。毒物靶点 PPI 网络：STRING 取互作、networkx 算拓扑、排 hub 基因并导出 Cytoscape",
   "type": "snippets",
   "env": null,
   "purpose": "analysis",
@@ -50,6 +50,7 @@
   "license": "MIT",
   "docs": "docs.md",
   "templates": [
+    "templates/network_profile.py",
     "templates/ppi_network.py"
   ],
   "requires_review": false,

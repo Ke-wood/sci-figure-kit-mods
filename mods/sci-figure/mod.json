@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sci-figure",
   "name": "sci-figure",
-  "summary": "DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、ROC 与配对 DeLong、Logistic 分层交叉验证与校准、Bootstrap 区间、Kaplan–Meier、Log-rank 与 Cox、偏相关、线性与 Logistic 回归、分类编码与交互、稳健标准误、VIF 与 PH 检验、箱线图、小提琴图与雨云图区间叠加、期刊主题、智能排版、跨图组色与共享图例、均值误差、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
+  "summary": "多系列分类图与镜像空心点。DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、ROC 与配对 DeLong、Logistic 分层交叉验证与校准、Bootstrap 区间、Kaplan–Meier、Log-rank 与 Cox、偏相关、线性与 Logistic 回归、分类编码与交互、稳健标准误、VIF 与 PH 检验、箱线图、小提琴图与雨云图区间叠加、期刊主题、智能排版、跨图组色与共享图例、均值误差、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
   "type": "snippets",
   "env": null,
   "source": {
@@ -123,6 +123,7 @@
   "license": "MIT",
   "docs": "docs.md",
   "templates": [
+    "templates/series_plot.py",
     "templates/expression.R",
     "templates/expression_stats.py",
     "templates/contrast_sets_stats.py",

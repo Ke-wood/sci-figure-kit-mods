@@ -46,6 +46,68 @@ hub 基因（本 mod）
   是当前阈值 degree、`low` 是更严格阈值 degree；`interval` 写
   `Degree threshold range <当前阈值>-<更严格阈值>`，表示确定性阈值范围，不是置信区间。
 
+## 独立离线有权网络画像
+
+`templates/network_profile.py` 是不依赖旧 PPI 模板的独立入口，执行
+`run(source: Path, out: Path)`。它读取 `source,target,weight` 三列 CSV，计算无向有权网络的
+节点 degree、节点 strength、连通分量和阈值敏感性，并输出出版图与数值结果。
+
+```python
+import runpy
+from pathlib import Path
+
+profile = runpy.run_path(
+    "<skill>/mods/network-tox/templates/network_profile.py"
+)["run"]
+result = profile(
+    Path("<skill>/mods/network-tox/templates/network_profile_sample.csv"),
+    Path("network_profile_out"),
+)
+```
+
+也可以在 figkit 环境直接运行命令行入口：
+
+```powershell
+{root}/envs/figkit/Scripts/python.exe "<skill>/mods/network-tox/templates/network_profile.py" `
+    --source "<skill>/mods/network-tox/templates/network_profile_sample.csv" `
+    --out network_profile_out
+```
+
+输入规则：
+
+- CSV 使用 UTF-8，必须含 `source,target,weight`，可另有其他列，其他列不参与分析；
+- `weight` 必须是有限正数；
+- 自环忽略；
+- 无向平行边合并，权重相加；
+- 边表本身无法表示完全不出现的孤立节点，但阈值过滤后失去全部边的已有节点会以孤立节点保留。
+
+核心定义：
+
+| 指标 | 定义 |
+|---|---|
+| **degree** | 合并平行边后直接相邻的不同节点数 |
+| **strength** | 所有关联边权重之和，也称加权度 |
+| **连通分量** | 无向连通分量，包含阈值过滤后产生的孤立节点 |
+| **阈值敏感性** | 在 `weight >= threshold` 下重算边数、分量数、最大分量占比和强度摘要 |
+
+阈值扫描优先使用所有不同的观测权重。不同权重超过 12 个时，按去重后的权重秩次确定 12 个
+等距层级，并始终包含最小值和最大值。`threshold_sensitivity.csv` 明确记录每个阈值，不把
+不同阈值下的结果混成置信区间。
+
+输出文件：
+
+| 文件 | 内容 |
+|---|---|
+| `figure.png` / `figure.pdf` / `figure.svg` | 三联出版图：加权网络、degree-strength 散点、阈值敏感性 |
+| `nodes.csv` | `node,component_id,degree,strength` |
+| `components.csv` | `component_id,size,edges,total_weight,is_largest` |
+| `threshold_sensitivity.csv` | 每个阈值的边保留率、分量结构、degree 与 strength 摘要 |
+| `stats.json` | 输入哈希、规范化记录、基线摘要、定义和输出清单 |
+
+出版图使用 183 mm 期刊双栏宽、300 DPI PNG、TrueType 嵌入 PDF 和保留文本对象的 SVG。
+数值测试位于 `scripts/check_network_ecology.py`，使用手算网络独立核对基线 degree/strength、
+连通分量与各阈值数值，不调用被测分析函数生成期望值。
+
 ## 实测（2026-10-24，10 个靶点）
 
 ```

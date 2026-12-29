@@ -150,7 +150,7 @@
     {
       "id": "sci-figure",
       "name": "sci-figure",
-      "summary": "DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、ROC 与配对 DeLong、Logistic 分层交叉验证与校准、Bootstrap 区间、Kaplan–Meier、Log-rank 与 Cox、偏相关、线性与 Logistic 回归、分类编码与交互、稳健标准误、VIF 与 PH 检验、箱线图、小提琴图与雨云图区间叠加、期刊主题、智能排版、跨图组色与共享图例、均值误差、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
+      "summary": "多系列分类图与镜像空心点。DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、ROC 与配对 DeLong、Logistic 分层交叉验证与校准、Bootstrap 区间、Kaplan–Meier、Log-rank 与 Cox、偏相关、线性与 Logistic 回归、分类编码与交互、稳健标准误、VIF 与 PH 检验、箱线图、小提琴图与雨云图区间叠加、期刊主题、智能排版、跨图组色与共享图例、均值误差、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
       "type": "snippets",
       "env": null,
       "purpose": "both",
@@ -578,7 +578,7 @@
     {
       "id": "mixture-tox",
       "name": "混合物毒性（CA / IA）",
-      "summary": "联合暴露预测：浓度加和（CA）、独立作用（IA）、TU 判定与偏差比 MDR",
+      "summary": "二项剂量响应与 LC50。联合暴露预测：浓度加和（CA）、独立作用（IA）、TU 判定与偏差比 MDR",
       "type": "snippets",
       "env": null,
       "purpose": "analysis",
@@ -605,7 +605,7 @@
     {
       "id": "network-tox",
       "name": "网络毒理分析",
-      "summary": "毒物靶点 PPI 网络：STRING 取互作、networkx 算拓扑、排 hub 基因并导出 Cytoscape",
+      "summary": "离线加权网络与阈值敏感性。毒物靶点 PPI 网络：STRING 取互作、networkx 算拓扑、排 hub 基因并导出 Cytoscape",
       "type": "snippets",
       "env": null,
       "purpose": "analysis",
@@ -687,7 +687,7 @@
     {
       "id": "rms",
       "name": "rms",
-      "summary": "临床预测模型可视化：nomogram（列线图，含生存概率刻度）+ 校准曲线（calibration）+ 系数/HR 表，rms 包的标准产出",
+      "summary": "外部预测验证、校准与决策曲线。临床预测模型可视化：nomogram（列线图，含生存概率刻度）+ 校准曲线（calibration）+ 系数/HR 表，rms 包的标准产出",
       "type": "rpkg",
       "env": "r",
       "purpose": "analysis",
@@ -741,7 +741,7 @@
     {
       "id": "ssdtools",
       "name": "ssdtools",
-      "summary": "物种敏感度分布（SSD）：拟合多分布并加权，出 HC5 与 PNEC —— 生态毒理风险评估的标准工具",
+      "summary": "群落多样性与 Bootstrap 区间。物种敏感度分布（SSD）：拟合多分布并加权，出 HC5 与 PNEC —— 生态毒理风险评估的标准工具",
       "type": "rpkg",
       "env": "r",
       "purpose": "analysis",

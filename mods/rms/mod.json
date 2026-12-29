@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "rms",
   "name": "rms",
-  "summary": "临床预测模型可视化：nomogram（列线图，含生存概率刻度）+ 校准曲线（calibration）+ 系数/HR 表，rms 包的标准产出",
+  "summary": "外部预测验证、校准与决策曲线。临床预测模型可视化：nomogram（列线图，含生存概率刻度）+ 校准曲线（calibration）+ 系数/HR 表，rms 包的标准产出",
   "type": "rpkg",
   "env": "r",
   "purpose": "analysis",
@@ -46,6 +46,7 @@
   "license": "GPL (>= 2)",
   "docs": "docs.md",
   "templates": [
+    "templates/prediction_audit.py",
     "templates/nomogram.R"
   ],
   "requires_review": false,
