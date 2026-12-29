@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sci-figure",
   "name": "sci-figure",
-  "summary": "DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、偏相关、线性与 Logistic 回归、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
+  "summary": "DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、ROC 与配对 DeLong、Kaplan–Meier、Log-rank 与 Cox、偏相关、线性与 Logistic 回归、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
   "type": "snippets",
   "env": null,
   "source": {
@@ -17,6 +17,18 @@
   },
   "install": {},
   "routes": [
+    {
+      "intent": "ROC、AUC、Youden 阈值与配对 DeLong",
+      "backend": "snippet:templates/roc_stats.py",
+      "why": "同一样本多分数比较，含区间和 Holm 校正",
+      "fallback": "核对阳性编码、分数方向及验证集独立性"
+    },
+    {
+      "intent": "Kaplan–Meier、风险人数、Log-rank、Cox PH",
+      "backend": "snippet:templates/survival_stats.py",
+      "why": "独立右删失数据，曲线含逐点区间，HR 报告 Wald 区间",
+      "fallback": "核对随访、删失编码和比例风险假设"
+    },
     {
       "intent": "偏相关、多元线性与 Logistic 回归",
       "backend": "snippet:templates/regression_stats.py",
@@ -111,6 +123,10 @@
     "templates/contrast_sets_plot.py",
     "templates/regression_stats.py",
     "templates/regression_plot.py",
+    "templates/survival_stats.py",
+    "templates/survival_plot.py",
+    "templates/roc_stats.py",
+    "templates/roc_plot.py",
     "templates/expression_qc_stats.py",
     "templates/matrix_plot.py",
     "templates/evidence_plot.py",
