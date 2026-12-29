@@ -1,0 +1,28 @@
+{
+  "schema": "sci-figure/extensions/1",
+  "version": "1.0.0",
+  "entries": [
+    {
+      "kind": "graph",
+      "id": "muted",
+      "label": "Muted · 深色优先",
+      "methods": [
+        "describe"
+      ],
+      "fields": {},
+      "patch": {
+        "palette": [
+          "#332288",
+          "#117733",
+          "#CC6677",
+          "#88CCEE",
+          "#44AA99",
+          "#999933",
+          "#DDCC77",
+          "#882255",
+          "#AA4499"
+        ]
+      }
+    }
+  ]
+}

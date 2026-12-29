@@ -55,6 +55,22 @@ def main() -> int:
             continue
         if mod.get("id") != name:
             problems.append(f"{name}: id 与目录名不符")
+        ext = os.path.join(d, "extensions.json")
+        if os.path.isfile(ext):
+            try:
+                with open(ext,encoding="utf-8-sig") as fh:
+                    spec = json.load(fh)
+                if spec["schema"]!="sci-figure/extensions/1" or not spec["version"]:
+                    raise ValueError("unsupported extension schema or version")
+                keys = set()
+                for e in spec["entries"]:
+                    if e["kind"] not in ("analysis","graph") or not e["label"] or e["id"] in keys:
+                        raise ValueError("invalid or duplicate contribution")
+                    keys.add(e["id"])
+                if not keys:
+                    raise ValueError("empty contributions")
+            except (ValueError,KeyError,TypeError,OSError) as exc:
+                problems.append(f"{name}: extensions.json {exc}")
         ids.append(mod.get("id", name))
         for key in REQUIRED:
             if key not in mod:

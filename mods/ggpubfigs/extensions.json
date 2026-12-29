@@ -1,0 +1,83 @@
+{
+  "schema": "sci-figure/extensions/1",
+  "version": "1.0.0",
+  "entries": [
+    {
+      "kind": "analysis",
+      "id": "paired",
+      "label": "Paired t-test · R",
+      "method": "pair_r"
+    },
+    {
+      "kind": "graph",
+      "id": "flank",
+      "label": "Raw points · 侧排空心点",
+      "methods": [
+        "describe"
+      ],
+      "fields": {
+        "side": {
+          "type": "choice",
+          "label": "点的位置",
+          "choices": [
+            "right",
+            "left"
+          ],
+          "default": "right"
+        }
+      },
+      "patch": {
+        "add": [
+          "points"
+        ],
+        "split": {
+          "param": "side"
+        }
+      }
+    },
+    {
+      "kind": "graph",
+      "id": "error",
+      "label": "Error bars · 误差线",
+      "methods": [
+        "describe",
+        "oneway",
+        "welch_anova",
+        "games",
+        "tukey"
+      ],
+      "fields": {
+        "line": {
+          "type": "choice",
+          "label": "线型",
+          "choices": [
+            "solid",
+            "dashed",
+            "dotted"
+          ],
+          "default": "solid"
+        },
+        "ink": {
+          "type": "choice",
+          "label": "颜色",
+          "choices": [
+            "#24364B",
+            "#111111",
+            "#8B3A35"
+          ],
+          "default": "#24364B"
+        }
+      },
+      "patch": {
+        "fine": {
+          "line": {
+            "param": "line"
+          },
+          "ink": {
+            "param": "ink"
+          }
+        }
+      }
+    }
+  ]
+}

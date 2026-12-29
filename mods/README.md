@@ -27,3 +27,14 @@ mods/
 - `routes[].intent` 写成用户会说的话（它进路由表）；
 - `docs.md` 的调用块必须实测过，写清版本与坑；
 - 提交前跑 `python scripts/check_mods.py`。
+
+
+## P2.5.3 跨 Mod 组合
+
+在 mod.json 旁提供可选的 extensions.json，schema 为 sci-figure/extensions/1。启用的声明会出现在 Core 的 discover 以及工作台 Analyze、Graph 下拉菜单。清单只写已有方法绑定、可验证参数或绘图属性，不加载可执行脚本。
+
+- [sci-figure](sci-figure/extensions.json) 提供描述统计、ANOVA 与柱体、箱体和观测点。
+- [ggpubfigs](ggpubfigs/extensions.json) 提供 R 配对检验、侧排空心点和误差外观。
+- [khroma](khroma/extensions.json) 提供深色优先的 Muted 色板顺序。
+
+以上均为本项目维护的本地扩展。可跨 Mod 叠加，默认保留中心和误差。通过 Core 的 references/extensions.md 查看参数定义与组合示例。

@@ -1,0 +1,122 @@
+{
+  "schema": "sci-figure/extensions/1",
+  "version": "1.0.0",
+  "entries": [
+    {
+      "kind": "analysis",
+      "id": "summary",
+      "label": "Descriptive statistics",
+      "method": "describe",
+      "fields": {
+        "interval": {
+          "type": "choice",
+          "label": "误差定义",
+          "choices": [
+            "SD",
+            "SEM"
+          ],
+          "default": "SD"
+        }
+      },
+      "options": {
+        "interval": {
+          "param": "interval"
+        }
+      }
+    },
+    {
+      "kind": "analysis",
+      "id": "anova",
+      "label": "One-way ANOVA",
+      "method": "oneway"
+    },
+    {
+      "kind": "analysis",
+      "id": "games",
+      "label": "Welch ANOVA + Games–Howell",
+      "method": "games"
+    },
+    {
+      "kind": "graph",
+      "id": "bars",
+      "label": "Bar · 添加柱体",
+      "methods": [
+        "describe"
+      ],
+      "fields": {
+        "width": {
+          "type": "number",
+          "label": "柱宽倍数",
+          "min": 0.1,
+          "max": 1.45,
+          "default": 0.85
+        }
+      },
+      "patch": {
+        "add": [
+          "bar"
+        ],
+        "widths": {
+          "bar": {
+            "param": "width"
+          }
+        }
+      }
+    },
+    {
+      "kind": "graph",
+      "id": "box",
+      "label": "Box · 添加箱体",
+      "methods": [
+        "describe"
+      ],
+      "fields": {},
+      "patch": {
+        "add": [
+          "box"
+        ]
+      }
+    },
+    {
+      "kind": "graph",
+      "id": "raw",
+      "label": "Raw points · 添加观测点",
+      "methods": [
+        "describe"
+      ],
+      "fields": {},
+      "patch": {
+        "add": [
+          "points"
+        ]
+      }
+    },
+    {
+      "kind": "graph",
+      "id": "hide-bars",
+      "label": "Hide bars · 隐藏柱体",
+      "methods": [
+        "describe"
+      ],
+      "fields": {},
+      "patch": {
+        "remove": [
+          "bar"
+        ]
+      }
+    },
+    {
+      "kind": "graph",
+      "id": "anova-bar",
+      "label": "Bar · ANOVA",
+      "methods": [
+        "oneway",
+        "welch_anova"
+      ],
+      "fields": {},
+      "patch": {
+        "view": "bar"
+      }
+    }
+  ]
+}
