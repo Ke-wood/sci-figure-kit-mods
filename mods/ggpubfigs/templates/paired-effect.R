@@ -593,6 +593,12 @@ main <- function() {
     fail("Could not create output directory: %s", out_dir)
   }
 
+  if (identical(Sys.getenv("FIGKIT_STATS_ONLY"), "1")) {
+    dest <- file.path(out_dir, "paired-effect-stats.csv")
+    if (file.exists(dest)) fail("Statistics file already exists")
+    utils::write.csv(result$summary, dest, row.names = FALSE)
+    return(invisible(NULL))
+  }
   outputs <- c(pdf = "paired-effect.pdf", png = "paired-effect.png")
   if (want_svg) {
     outputs <- c(outputs, svg = "paired-effect.svg")
