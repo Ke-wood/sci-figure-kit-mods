@@ -69,10 +69,10 @@ THEMES = {
 }
 
 
-def distribution(ax, x, values, color, view):
+def distribution(ax, x, values, color, view, points=True):
     """Separate the distribution, individual observations and mean interval."""
     cloud = view in ("raincloud","violin")
-    if cloud and len(values)>=5:
+    if cloud and len(values)>=5 and np.ptp(values)>0:
         y = np.linspace(min(values),max(values),160)
         density = stats.gaussian_kde(values)(y)
         width = density/density.max()*(.32 if view=="raincloud" else .33)
@@ -92,7 +92,8 @@ def distribution(ax, x, values, color, view):
     else:
         offsets = np.r_[np.linspace(-.25,-.085,n//2),np.linspace(.085,.25,n-n//2)]
     jitter = np.random.default_rng(x).permutation(offsets)
-    ax.scatter(x+jitter,values,s=max(4,min(17,420/len(values))),color=color,
+    if points:
+        ax.scatter(x+jitter,values,s=max(4,min(17,420/len(values))),color=color,
                alpha=.77 if len(values)<50 else .42,linewidths=.35,edgecolors="white",zorder=3)
     return x+.09 if view in ("raincloud","box") else x
 
