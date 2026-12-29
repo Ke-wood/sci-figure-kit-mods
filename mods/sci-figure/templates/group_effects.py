@@ -85,9 +85,10 @@ def distribution(ax, x, values, color, view, points=True, layers=None):
                          facecolor=color+"30",edgecolor=color,linewidth=.8,zorder=1)
     if box:
         edge = dict(color=color,linewidth=.85)
-        ax.boxplot([values],positions=[x-.07 if view=="raincloud" else x-.16],
+        centered = custom and not points and "no_center" in layers and "no_error" in layers
+        ax.boxplot([values],positions=[x if centered else x-.07 if view=="raincloud" else x-.16],
                    widths=.12 if view=="raincloud" else .26,manage_ticks=False,
-                   patch_artist=True,showfliers=False,
+                   patch_artist=True,showfliers=not points,
                    boxprops=dict(facecolor="white",edgecolor=color,linewidth=.95),
                    medianprops=dict(color="#161C20",linewidth=1.2),
                    whiskerprops=edge,capprops=edge,zorder=2)
@@ -128,13 +129,19 @@ def plot(data, result, out, ylabel, view="points", theme="color", group_colors=N
         center = distribution(ax,i,values,color,view,layers=stack)
         for artist in list(ax.collections)[before:]:
             artist.group_name = g["group"]
-        ax.errorbar(center,g["mean"],yerr=[[g["mean"]-g["low"]],[g["high"]-g["mean"]]],
-                    fmt="D", color="#192931", mfc="white", ms=4, capsize=2.7, lw=1.1,zorder=5)
+        marker = "no_center" not in (stack or [])
+        if "no_error" not in (stack or []):
+            ax.errorbar(center,g["mean"],yerr=[[g["mean"]-g["low"]],[g["high"]-g["mean"]]],
+                        fmt="D" if marker else "none",color="#192931",mfc="white",ms=4,capsize=2.7,lw=1.1,zorder=5)
+        elif marker:
+            ax.plot(center,g["mean"],"D",color="#192931",mfc="white",ms=4,zorder=5)
     ax.set_xticks(range(len(data)), [f"{g['group']}\n(n={g['n']})" for g in result["groups"]],
                   rotation=30 if max(map(len,data)) > 8 or len(data)>4 else 0)
     ax.set_xlim(-.5,len(data)-.5)
     ax.set_ylabel(ylabel)
-    ax.set_title("A    "+("Custom layers" if layers else VIEWS[view])+"   /   Mean (95% t CI)", loc="left", fontsize=9,weight="bold",pad=10)
+    shown = ["no_error" not in (layers or {}).get(name,[]) for name in data]
+    key = "   /   Mean (95% t CI)" if all(shown) else "   /   95% t CI where shown" if any(shown) else ""
+    ax.set_title("A    "+("Custom layers" if layers else VIEWS[view])+key,loc="left",fontsize=9,weight="bold",pad=10)
     ax.set_xlabel(f"{result['test']}    F({result['df1']}, {result['df2']:.4g}) = "
                   f"{result['F']:.3g}    p = {result['p']:.3g}")
     bx.axvline(0, color="#8A969E", lw=.9, ls="--")
