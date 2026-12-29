@@ -74,5 +74,40 @@ class ContrastSetsTests(unittest.TestCase):
         self.assertNotIn("UP_AB", down["selected"])
 
 
+    def test_empty_and_no_ci(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        plot = runpy.run_path(str(STATS.with_name("contrast_sets_plot.py")))["plot"]
+        cell = [0,.7,None,None,"tested"]
+        result = ANALYZE(["A","B"],[["zero",cell,cell]],"Both",5)
+        self.assertEqual(result["selected"],[])
+        self.assertEqual(result["summary"]["missing_CI"],2)
+        for view in ("effects","upset","venn","joint_heat"):
+            fig = plot(result,view=view)
+            fig.canvas.draw()
+            if view=="effects":
+                self.assertIn("unavailable",fig._supxlabel.get_text())
+            if view=="venn":
+                self.assertEqual(sum(t.get_text()=="0" for t in fig.axes[0].texts),3)
+            plt.close(fig)
+
+    def test_upset_limit_preserves_regions(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        plot = runpy.run_path(str(STATS.with_name("contrast_sets_plot.py")))["plot"]
+        rows = [feature(str(k),*[(2 if k & (1<<i) else 0,.01) for i in range(8)]) for k in range(1,256)]
+        result = ANALYZE(list("ABCDEFGH"),rows,"Both",12)
+        fig = plot(result,view="upset")
+        self.assertEqual(len(fig.axes[0].patches),15)
+        self.assertEqual(len(result["regions"]),255)
+        self.assertEqual(result["selected"],["255"])
+        plt.close(fig)
+        with self.assertRaises(ValueError):
+            plot(result,view="venn")
+        plt.close("all")
+
+
 if __name__ == "__main__":
     unittest.main()

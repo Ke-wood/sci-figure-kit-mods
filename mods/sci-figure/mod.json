@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "sci-figure",
   "name": "sci-figure",
-  "summary": "DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
+  "summary": "DESeq2、limma、edgeR 多组 Contrast、联合热图与效应量森林图、UpSet、Venn 与交集提取、配对、批次与协变量控制、差异热图、MA 图、样本质控、火山图、森林图、富集、相关矩阵、分组聚类热图、PCA 置信椭圆与 Biplot、独立组与配对、重复测量、混合模型及多因素 ANOVA。",
   "type": "snippets",
   "env": null,
   "source": {
@@ -18,7 +18,7 @@
   "install": {},
   "routes": [
     {
-      "intent": "多个 Contrast 联合热图与效应量森林图",
+      "intent": "多个 Contrast 联合热图、效应量森林图、UpSet、Venn 与交集提取",
       "backend": "snippet:templates/contrast_sets_stats.py",
       "why": "共同有效检验背景，复用原模型效应与区间",
       "fallback": "核对模型、方向和样本表"
