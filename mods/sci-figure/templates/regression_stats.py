@@ -38,12 +38,10 @@ def analyze(method,cols,rows,options=None,design=None):
         except (Warning,np.linalg.LinAlgError,ValueError) as exc:
             raise ValueError("模型不可估计，请检查完全分离、共线性或数值范围") from exc
     if logistic:
-        from scipy.optimize import linprog
-        # A nonzero separating direction also detects quasi-complete separation.
-        signed = (2*y-1)[:,None]*X
-        sep = linprog(-signed.sum(axis=0),A_ub=-signed,b_ub=np.zeros(n),bounds=(-1,1))
-        if not fit.converged or not sep.success or sep.fun < -1e-7:
-            raise ValueError("Logistic 未收敛或发生完全/准完全分离，不能报告有限 OR")
+        import runpy
+        from pathlib import Path
+        validation = runpy.run_path(str(Path(__file__).with_name("logistic_validation.py")))
+        validation["validate_fit"](y,X,fit)
     elif fit.ssr<=np.finfo(float).eps*fit.centered_tss:
         raise ValueError("残差方差近于零，无法可靠估计区间")
     influence = fit.get_influence()
@@ -97,6 +95,12 @@ def analyze(method,cols,rows,options=None,design=None):
         note += " 部分展开项 VIF ≥ 5，建议检查共线性及交互项。"
     if any(not np.isfinite(v) for rows in tables.values() for row in rows for v in row if not isinstance(v,str)):
         raise ValueError("诊断或区间出现非有限值，请检查数据")
+    if logistic:
+        extra,mode,caution = validation["evaluate_model"](ids,y,X,fit.fittedvalues,options)
+        tables.update(extra)
+        summary.extend([["Validation",mode],["Bootstrap",options.get("reps",500)],
+                        ["Seed",options.get("seed",42)],["Bootstrap seed",options.get("seed",42)+1]])
+        note += " "+caution
     return dict(method=method,tables=tables,note=note,categorical=context["categorical"],robust=robust)
 
 

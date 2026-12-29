@@ -21,7 +21,30 @@ def plot(result,theme="color",view="original",grid=True):
         diag = np.asarray([r[1:] for r in tables["Diagnostics"][1:]],float)
         y,fitted,resid,leverage,cooks,x = diag.T
         outcome = tables["Summary"][2][1]
-    if view=="estimates":
+    if view in ("model_roc","calibration"):
+        mode = dict(tables["Summary"][1:])["Validation"]
+        ax.plot([0,1],[0,1],ls="--",lw=1,color="#798791")
+        ax.set(xlim=(-.025,1.025),ylim=(-.025,1.025))
+        if view=="model_roc":
+            x,y = np.asarray([r[1:3] for r in tables["Curves"][1:]]).T
+            ax.plot(x,y,color=a,lw=1.6)
+            ax.scatter(*tables["Youden"][1][-2:],color=b,s=34,marker="D",label="Youden maximum")
+            _,auc,l,h = tables["Validation"][1]
+            label = f"[{l:.3f}, {h:.3f}]" if h>l else "CI degenerate"
+            ax.set(xlabel="1 − specificity",ylabel="Sensitivity")
+            ax.legend(loc="lower right",frameon=False,fontsize=8)
+            title = "ROC · "+mode
+            note = f"AUC {auc:.3f}  /  fixed-score bootstrap 95% CI {label}"
+        else:
+            n,u,v,low,high = np.asarray([r[1:] for r in tables["Calibration"][1:]]).T
+            ax.errorbar(u,v,yerr=[np.maximum(0,v-low),np.maximum(0,high-v)],fmt="none",
+                        lw=1,capsize=3,ecolor=a)
+            ax.scatter(u,v,color=a,s=16+70*n/n.max(),zorder=3)
+            ax.set(xlabel="Mean predicted probability",ylabel="Observed event rate")
+            _,score,l,h = tables["Validation"][2]
+            title = "Calibration · "+mode
+            note = f"Wilson 95% CI  /  Brier {score:.3f}  /  dot size reflects bin count"
+    elif view=="estimates":
         rows = tables["Coefficients"][2:]
         names = [r[0] for r in rows]
         est,lo,hi = np.asarray([r[1:4] for r in rows]).T
@@ -39,7 +62,7 @@ def plot(result,theme="color",view="original",grid=True):
             ax.xaxis.set_minor_formatter(NullFormatter())
         ax.set_xlabel("Odds ratio · log scale" if logistic else "Coefficient")
         title,note = outcome+" · model estimates","95% CI  /  intercept in Coefficients table"
-    elif view=="prediction" and result.get("categorical") or view=="original" and result.get("categorical"):
+    elif view in ("prediction","original") and result.get("categorical"):
         curve = tables["Predictions"]
         labels = [r[0] for r in curve[1:]]
         fit,lo,hi,*pi = np.asarray([r[1:] for r in curve[1:]]).T
