@@ -69,16 +69,21 @@ THEMES = {
 }
 
 
-def distribution(ax, x, values, color, view, points=True):
+def distribution(ax, x, values, color, view, points=True, layers=None):
     """Separate the distribution, individual observations and mean interval."""
-    cloud = view in ("raincloud","violin")
+    custom = layers is not None
+    if custom:
+        points = "points" in layers
+        view = "raincloud" if "half" in layers else "violin"
+    box = "box" in layers if custom else view in ("box","raincloud")
+    cloud = "density" in layers if custom else view in ("raincloud","violin")
     if cloud and len(values)>=5 and np.ptp(values)>0:
         y = np.linspace(min(values),max(values),160)
         density = stats.gaussian_kde(values)(y)
         width = density/density.max()*(.32 if view=="raincloud" else .33)
         ax.fill_betweenx(y,x-width,x if view=="raincloud" else x+width,
                          facecolor=color+"30",edgecolor=color,linewidth=.8,zorder=1)
-    if view in ("box","raincloud"):
+    if box:
         edge = dict(color=color,linewidth=.85)
         ax.boxplot([values],positions=[x-.07 if view=="raincloud" else x-.16],
                    widths=.12 if view=="raincloud" else .26,manage_ticks=False,
@@ -87,7 +92,7 @@ def distribution(ax, x, values, color, view, points=True):
                    medianprops=dict(color="#161C20",linewidth=1.2),
                    whiskerprops=edge,capprops=edge,zorder=2)
     n = len(values)
-    if view in ("raincloud","box"):
+    if box or view=="raincloud":
         offsets = np.linspace(.19,.40,n)
     else:
         offsets = np.r_[np.linspace(-.25,-.085,n//2),np.linspace(.085,.25,n-n//2)]
@@ -95,10 +100,10 @@ def distribution(ax, x, values, color, view, points=True):
     if points:
         ax.scatter(x+jitter,values,s=max(4,min(17,420/len(values))),color=color,
                alpha=.77 if len(values)<50 else .42,linewidths=.35,edgecolors="white",zorder=3)
-    return x+.09 if view in ("raincloud","box") else x
+    return x+.09 if box or view=="raincloud" else x
 
 
-def plot(data, result, out, ylabel, view="points", theme="color", group_colors=None):
+def plot(data, result, out, ylabel, view="points", theme="color", group_colors=None, layers=None):
     """Render saved estimates. With out=None the caller owns the live figure."""
     plt.rcParams.update({"font.size":8, "axes.spines.top":False, "axes.spines.right":False,
                          "pdf.fonttype":42, "svg.fonttype":"none", "axes.unicode_minus":False,
@@ -116,14 +121,20 @@ def plot(data, result, out, ylabel, view="points", theme="color", group_colors=N
     bx.grid(axis="x",linewidth=.45,color="#E7EBED")
     for i, (g, values) in enumerate(zip(result["groups"], data.values())):
         color = (group_colors or {}).get(g["group"],colors[i])
-        center = distribution(ax,i,values,color,view)
+        stack = (layers or {}).get(g["group"])
+        if stack and "bar" in stack:
+            ax.bar(i,g["mean"],width=.62,color=color,alpha=.32)
+        before = len(ax.collections)
+        center = distribution(ax,i,values,color,view,layers=stack)
+        for artist in list(ax.collections)[before:]:
+            artist.group_name = g["group"]
         ax.errorbar(center,g["mean"],yerr=[[g["mean"]-g["low"]],[g["high"]-g["mean"]]],
                     fmt="D", color="#192931", mfc="white", ms=4, capsize=2.7, lw=1.1,zorder=5)
     ax.set_xticks(range(len(data)), [f"{g['group']}\n(n={g['n']})" for g in result["groups"]],
                   rotation=30 if max(map(len,data)) > 8 or len(data)>4 else 0)
     ax.set_xlim(-.5,len(data)-.5)
     ax.set_ylabel(ylabel)
-    ax.set_title("A    "+VIEWS[view]+"   /   Mean (95% t CI)", loc="left", fontsize=9,weight="bold",pad=10)
+    ax.set_title("A    "+("Custom layers" if layers else VIEWS[view])+"   /   Mean (95% t CI)", loc="left", fontsize=9,weight="bold",pad=10)
     ax.set_xlabel(f"{result['test']}    F({result['df1']}, {result['df2']:.4g}) = "
                   f"{result['F']:.3g}    p = {result['p']:.3g}")
     bx.axvline(0, color="#8A969E", lw=.9, ls="--")
