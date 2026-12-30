@@ -50,6 +50,7 @@ def density(ax,spec,active,v,color,transform):
 
 
 def draw(ax,group,spec,active,x,unit,color,base,seed):
+    start = len(ax._children)
     name,values,m,e = group
     v = np.asarray(values,dtype=float)
     def transform(key):
@@ -85,6 +86,8 @@ def draw(ax,group,spec,active,x,unit,color,base,seed):
         lo,hi = e if isinstance(e,(tuple,list)) else (m-e,m+e)
         ax.errorbar(pos,m+base,yerr=[[m-lo],[hi-m]],fmt="none",capsize=3*w/unit,
                     color="#213041",lw=1.05,zorder=z)
+    for artist in ax._children[start:]:
+        artist.sf_group = seed
 
 
 def plot(data,style,palette,default_group):

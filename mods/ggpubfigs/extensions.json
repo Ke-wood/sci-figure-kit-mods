@@ -1,6 +1,6 @@
 {
   "schema": "sci-figure/extensions/1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "entries": [
     {
       "kind": "analysis",
@@ -78,6 +78,21 @@
           }
         }
       }
+    },
+    {
+      "kind": "graph",
+      "id": "svg-text",
+      "label": "SVG · 统一可见矢量层文字颜色",
+      "methods": ["describe", "oneway", "games", "tukey", "welch_anova", "pair_r", "pair_py", "intervals"],
+      "fields": {
+        "ink": {
+          "type": "choice",
+          "label": "文字颜色",
+          "choices": ["#24364B", "#111111", "#8B3A35"],
+          "default": "#24364B"
+        }
+      },
+      "patch": {"svg_text": {"fill": {"param": "ink"}}}
     }
   ]
 }
