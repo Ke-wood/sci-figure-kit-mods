@@ -69,7 +69,7 @@ THEMES = {
 }
 
 
-def distribution(ax, x, values, color, view, points=True, layers=None):
+def distribution(ax, x, values, color, view, points=True, layers=None, placement=None):
     start = len(ax._children)
     """Separate the distribution, individual observations and mean interval."""
     custom = layers is not None
@@ -82,12 +82,16 @@ def distribution(ax, x, values, color, view, points=True, layers=None):
         y = np.linspace(min(values),max(values),160)
         density = stats.gaussian_kde(values)(y)
         width = density/density.max()*(.32 if view=="raincloud" else .33)
-        ax.fill_betweenx(y,x-width,x if view=="raincloud" else x+width,
+        wing = (placement or {}).get("density",{}).get("wing")
+        left = x if wing=="right" else x-width
+        right = x if wing=="left" or (not wing and view=="raincloud") else x+width
+        ax.fill_betweenx(y,left,right,
                          facecolor=color+"30",edgecolor=color,linewidth=.8,zorder=1)
     if box:
         edge = dict(color=color,linewidth=.85)
         centered = custom and not points and "no_center" in layers and "no_error" in layers
-        ax.boxplot([values],positions=[x if centered else x-.07 if view=="raincloud" else x-.16],
+        box_x = x if centered else x-.07 if view=="raincloud" else x-.16
+        ax.boxplot([values],positions=[box_x],
                    widths=.12 if view=="raincloud" else .26,manage_ticks=False,
                    patch_artist=True,showfliers=not points,
                    boxprops=dict(facecolor="white",edgecolor=color,linewidth=.95),
@@ -106,10 +110,14 @@ def distribution(ax, x, values, color, view, points=True, layers=None):
     for artist in ax._children[start:]:
         artist.sf_role = ("points" if isinstance(artist,PathCollection) else
                           "density" if isinstance(artist,PolyCollection) else "box")
+        if artist.sf_role=="box":
+            artist.sf_anchor = box_x
+        if artist.sf_role=="points":
+            artist.sf_anchor = x+(.295 if box or view=="raincloud" else 0)
     return x+.09 if box or view=="raincloud" else x
 
 
-def plot(data, result, out, ylabel, view="points", theme="color", group_colors=None, layers=None):
+def plot(data, result, out, ylabel, view="points", theme="color", group_colors=None, layers=None, placements=None):
     """Render saved estimates. With out=None the caller owns the live figure."""
     plt.rcParams.update({"font.size":8, "axes.spines.top":False, "axes.spines.right":False,
                          "pdf.fonttype":42, "svg.fonttype":"none", "axes.unicode_minus":False,
@@ -132,7 +140,7 @@ def plot(data, result, out, ylabel, view="points", theme="color", group_colors=N
         if stack and "bar" in stack:
             ax.bar(i,g["mean"],width=.62,color=color,alpha=.32)
         before = len(ax.collections)
-        center = distribution(ax,i,values,color,view,layers=stack)
+        center = distribution(ax,i,values,color,view,layers=stack,placement=(placements or {}).get(g["group"]))
         for artist in list(ax.collections)[before:]:
             artist.group_name = g["group"]
         marker = "no_center" not in (stack or [])
@@ -142,6 +150,8 @@ def plot(data, result, out, ylabel, view="points", theme="color", group_colors=N
         elif marker:
             ax.plot(center,g["mean"],"D",color="#192931",mfc="white",ms=4,zorder=5)
         for artist in ax._children[start:]:
+            if not hasattr(artist,"sf_role") and not hasattr(artist,"get_width"):
+                artist.sf_anchor = center
             artist.sf_group = i
             artist.group_name = g["group"]
     ax.set_xticks(range(len(data)), [f"{g['group']}\n(n={g['n']})" for g in result["groups"]],

@@ -43,8 +43,9 @@ def density(ax,spec,active,v,color,transform):
     y = np.linspace(v.min(),v.max(),160)
     f = gaussian_kde(v)(y)
     d = f/f.max()*.39*w
-    half = "half" in active
-    mirror = spec["points"]=="left"
+    wing = spec.get("wing")
+    half = bool(wing) or "half" in active
+    mirror = wing=="right" if wing else spec["points"]=="left"
     ax.fill_betweenx(y,pos if half and mirror else pos-d,pos if half and not mirror else pos+d,
                      facecolor=color+"40",edgecolor=color,zorder=z)
 
@@ -60,7 +61,7 @@ def copies(ax,group,extra,x,unit,color,base,seed):
             active.append(role)
         if role=="density" and item.get("half"):
             active.append("half")
-        spec = dict(points=s.get("packing","jitter"),
+        spec = dict(points=s.get("packing","jitter"),wing=s.get("wing"),
                     layers={role:[s.get("scale",100)/100,s.get("shift",0)/100,1]})
         start = len(ax._children)
         draw(ax,group,spec,active,x,unit,color,base,seed)
@@ -161,7 +162,8 @@ def plot(data,style,palette,default_group):
         flags.append("no_error" not in active or any(t["group"]==n and t["role"]=="error"
                                                     and not t.get("hidden") for t in extra))
         side = g["side"]=="right"
-        args = (group,g,active,x,unit,color,base,i,extra)
+        wing = fine.get("native",{}).get("groups",{}).get(n,{}).get("density",{}).get("wing")
+        args = (group,dict(g,wing=wing),active,x,unit,color,base,i,extra)
         draw(right if side else ax,*args)
         calls.append(args)
         tag = (g["series"] or n)+(" (R)" if side else "")
