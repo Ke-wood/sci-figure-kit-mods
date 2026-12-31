@@ -111,6 +111,7 @@ def draw(ax,group,spec,active,x,unit,color,base,seed,extra=()):
     for artist in ax._children[start:]:
         artist.sf_group = seed
         artist.group_name = name
+        artist.sf_slot = (x,unit)
     copies(ax,group,extra,x,unit,color,base,seed)
 
 
