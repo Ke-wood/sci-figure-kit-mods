@@ -70,6 +70,7 @@ THEMES = {
 
 
 def distribution(ax, x, values, color, view, points=True, layers=None):
+    start = len(ax._children)
     """Separate the distribution, individual observations and mean interval."""
     custom = layers is not None
     if custom:
@@ -101,6 +102,10 @@ def distribution(ax, x, values, color, view, points=True, layers=None):
     if points:
         ax.scatter(x+jitter,values,s=max(4,min(17,420/len(values))),color=color,
                alpha=.77 if len(values)<50 else .42,linewidths=.35,edgecolors="white",zorder=3)
+    from matplotlib.collections import PathCollection, PolyCollection
+    for artist in ax._children[start:]:
+        artist.sf_role = ("points" if isinstance(artist,PathCollection) else
+                          "density" if isinstance(artist,PolyCollection) else "box")
     return x+.09 if box or view=="raincloud" else x
 
 
@@ -121,6 +126,7 @@ def plot(data, result, out, ylabel, view="points", theme="color", group_colors=N
     ax.grid(axis="y",linewidth=.45,color="#E7EBED")
     bx.grid(axis="x",linewidth=.45,color="#E7EBED")
     for i, (g, values) in enumerate(zip(result["groups"], data.values())):
+        start = len(ax._children)
         color = (group_colors or {}).get(g["group"],colors[i])
         stack = (layers or {}).get(g["group"])
         if stack and "bar" in stack:
@@ -135,6 +141,9 @@ def plot(data, result, out, ylabel, view="points", theme="color", group_colors=N
                         fmt="D" if marker else "none",color="#192931",mfc="white",ms=4,capsize=2.7,lw=1.1,zorder=5)
         elif marker:
             ax.plot(center,g["mean"],"D",color="#192931",mfc="white",ms=4,zorder=5)
+        for artist in ax._children[start:]:
+            artist.sf_group = i
+            artist.group_name = g["group"]
     ax.set_xticks(range(len(data)), [f"{g['group']}\n(n={g['n']})" for g in result["groups"]],
                   rotation=30 if max(map(len,data)) > 8 or len(data)>4 else 0)
     ax.set_xlim(-.5,len(data)-.5)

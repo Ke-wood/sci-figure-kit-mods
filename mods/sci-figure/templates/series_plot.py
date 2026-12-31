@@ -67,10 +67,13 @@ def draw(ax,group,spec,active,x,unit,color,base,seed):
         else:
             density(ax,spec,active,v,color,transform)
     if "box" in active:
+        first = len(ax._children)
         pos,w,z = transform("box")
         ax.boxplot([v],positions=[pos],widths=.32*w,manage_ticks=False,patch_artist=True,
                    boxprops={"facecolor":"white","edgecolor":color},medianprops={"color":"#26333d"},
                    showfliers="points" not in active,zorder=z)
+        for artist in ax._children[first:]:
+            artist.sf_role = "box"
     if "points" in active:
         pos,w,z = transform("points")
         hollow = spec["points"] in ("right","left")
@@ -88,6 +91,7 @@ def draw(ax,group,spec,active,x,unit,color,base,seed):
                     color="#213041",lw=1.05,zorder=z)
     for artist in ax._children[start:]:
         artist.sf_group = seed
+        artist.group_name = name
 
 
 def plot(data,style,palette,default_group):
