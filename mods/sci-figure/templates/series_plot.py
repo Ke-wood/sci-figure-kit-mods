@@ -49,7 +49,26 @@ def density(ax,spec,active,v,color,transform):
                      facecolor=color+"40",edgecolor=color,zorder=z)
 
 
-def draw(ax,group,spec,active,x,unit,color,base,seed):
+def copies(ax,group,extra,x,unit,color,base,seed):
+    """Repeat visual marks only, using this target's observations and bounds."""
+    for slot,item in enumerate(extra):
+        if item["group"]!=group[0] or item.get("hidden"):
+            continue
+        role,s = item["role"],item["style"]
+        active = [k for k in ("no_center","no_error") if k!="no_"+role]
+        if role not in ("center","error"):
+            active.append(role)
+        if role=="density" and item.get("half"):
+            active.append("half")
+        spec = dict(points=s.get("packing","jitter"),
+                    layers={role:[s.get("scale",100)/100,s.get("shift",0)/100,1]})
+        start = len(ax._children)
+        draw(ax,group,spec,active,x,unit,color,base,seed)
+        for artist in ax._children[start:]:
+            artist.sf_copy,artist.sf_role = slot,role
+
+
+def draw(ax,group,spec,active,x,unit,color,base,seed,extra=()):
     start = len(ax._children)
     name,values,m,e = group
     v = np.asarray(values,dtype=float)
@@ -92,6 +111,7 @@ def draw(ax,group,spec,active,x,unit,color,base,seed):
     for artist in ax._children[start:]:
         artist.sf_group = seed
         artist.group_name = name
+    copies(ax,group,extra,x,unit,color,base,seed)
 
 
 def plot(data,style,palette,default_group):
@@ -104,6 +124,9 @@ def plot(data,style,palette,default_group):
     if len(set((g["category"],g["series"]) for g in specs))!=len(specs):
         raise ValueError("来源组已变动，请更新系列映射")
     mode = cfg.get("mode","dodge")
+    extra = fine.get("native",{}).get("extra",[])
+    if mode=="stack" and any(not t.get("hidden") and t["role"] not in ("bar","center","error") for t in extra):
+        raise ValueError("堆叠图仅支持柱、中心和误差副本")
     detail = cfg.get("detail","none")
     broken = detail=="break"
     if broken:
@@ -134,9 +157,10 @@ def plot(data,style,palette,default_group):
                 raise ValueError("堆叠请先选仅柱，可添加中心和误差。各段需同单位、非负且可相加")
             base = totals.get(c,0)
             totals[c] = base+m
-        flags.append("no_error" not in active)
+        flags.append("no_error" not in active or any(t["group"]==n and t["role"]=="error"
+                                                    and not t.get("hidden") for t in extra))
         side = g["side"]=="right"
-        args = (group,g,active,x,unit,color,base,i)
+        args = (group,g,active,x,unit,color,base,i,extra)
         draw(right if side else ax,*args)
         calls.append(args)
         tag = (g["series"] or n)+(" (R)" if side else "")
